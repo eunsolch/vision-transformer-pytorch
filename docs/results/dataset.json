@@ -1,0 +1,213 @@
+{
+  "source": {
+    "url": "http://mirlab.org/dataSet/public/MIR-WM811K.zip",
+    "bytes": 344542743,
+    "sha256": "81431a81ceac0e96caef08f50aaecc4970edc56e7df7703ee17fb9e321853eef"
+  },
+  "wafers": 811457,
+  "labeled": 172950,
+  "unlabeled": 638507,
+  "classes": {
+    "Center": 4294,
+    "Donut": 555,
+    "Edge-Loc": 5189,
+    "Edge-Ring": 9680,
+    "Loc": 3593,
+    "Near-full": 149,
+    "Random": 866,
+    "Scratch": 1193,
+    "none": 147431
+  },
+  "lots": {
+    "all": 46293,
+    "with_a_labeled_wafer": 10762,
+    "largest": 25,
+    "median_size": 24.0,
+    "wafers_without_lot_name": 0
+  },
+  "map_sizes": {
+    "different": 632,
+    "smallest_side": 3,
+    "largest_side": 300,
+    "most_common": [
+      [
+        "32x29",
+        108687
+      ],
+      [
+        "25x27",
+        64083
+      ],
+      [
+        "49x39",
+        39323
+      ],
+      [
+        "26x26",
+        30078
+      ],
+      [
+        "30x34",
+        29513
+      ]
+    ],
+    "labeled_wafers_larger_than_the_image": 3481
+  },
+  "repeated_maps": {
+    "all wafers": {
+      "wafers_with_a_twin": 147488,
+      "different_maps": 696599
+    },
+    "labeled wafers": {
+      "wafers_with_a_twin": 6502,
+      "different_maps": 169698
+    },
+    "labeled, rotated or mirrored": {
+      "wafers_with_a_twin": 6534,
+      "different_maps": 169682
+    },
+    "labeled, as 64x64 image, rotated or mirrored": {
+      "wafers_with_a_twin": 6540,
+      "different_maps": 169676
+    }
+  },
+  "identical_labeled_maps_with_different_labels": 14,
+  "original_split": {
+    "Training": {
+      "Center": 3462,
+      "Donut": 409,
+      "Edge-Loc": 2417,
+      "Edge-Ring": 8554,
+      "Loc": 1620,
+      "Near-full": 54,
+      "Random": 609,
+      "Scratch": 500,
+      "none": 36730
+    },
+    "Test": {
+      "Center": 832,
+      "Donut": 146,
+      "Edge-Loc": 2772,
+      "Edge-Ring": 1126,
+      "Loc": 1973,
+      "Near-full": 95,
+      "Random": 257,
+      "Scratch": 693,
+      "none": 110701
+    }
+  },
+  "lost_by_resizing": {
+    "Center": {
+      "wafers_larger_than_the_image": 0.0321,
+      "defective_dies_lost": 0.0279
+    },
+    "Donut": {
+      "wafers_larger_than_the_image": 0.0613,
+      "defective_dies_lost": 0.0323
+    },
+    "Edge-Loc": {
+      "wafers_larger_than_the_image": 0.0382,
+      "defective_dies_lost": 0.0377
+    },
+    "Edge-Ring": {
+      "wafers_larger_than_the_image": 0.1459,
+      "defective_dies_lost": 0.1431
+    },
+    "Loc": {
+      "wafers_larger_than_the_image": 0.0687,
+      "defective_dies_lost": 0.0501
+    },
+    "Near-full": {
+      "wafers_larger_than_the_image": 0.0067,
+      "defective_dies_lost": 0.0081
+    },
+    "Random": {
+      "wafers_larger_than_the_image": 0.0231,
+      "defective_dies_lost": 0.0501
+    },
+    "Scratch": {
+      "wafers_larger_than_the_image": 0.1551,
+      "defective_dies_lost": 0.1437
+    },
+    "none": {
+      "wafers_larger_than_the_image": 0.0085,
+      "defective_dies_lost": 0.0061
+    }
+  },
+  "parts": {
+    "train": {
+      "wafers": 45251,
+      "lots": 6449,
+      "classes": {
+        "Center": 2574,
+        "Donut": 333,
+        "Edge-Loc": 3098,
+        "Edge-Ring": 5791,
+        "Loc": 2147,
+        "Near-full": 85,
+        "Random": 513,
+        "Scratch": 710,
+        "none": 30000
+      }
+    },
+    "validation": {
+      "wafers": 34295,
+      "lots": 2147,
+      "classes": {
+        "Center": 859,
+        "Donut": 111,
+        "Edge-Loc": 1031,
+        "Edge-Ring": 1936,
+        "Loc": 719,
+        "Near-full": 28,
+        "Random": 172,
+        "Scratch": 238,
+        "none": 29201
+      }
+    },
+    "test": {
+      "wafers": 34592,
+      "lots": 2151,
+      "classes": {
+        "Center": 859,
+        "Donut": 111,
+        "Edge-Loc": 1038,
+        "Edge-Ring": 1936,
+        "Loc": 719,
+        "Near-full": 30,
+        "Random": 174,
+        "Scratch": 239,
+        "none": 29486
+      }
+    }
+  },
+  "removed": {
+    "same_map_in_another_part": {
+      "Center": 2,
+      "Donut": 0,
+      "Edge-Loc": 22,
+      "Edge-Ring": 17,
+      "Loc": 8,
+      "Near-full": 6,
+      "Random": 7,
+      "Scratch": 6,
+      "none": 1811
+    },
+    "normal_wafers_above_the_limit": 56933
+  },
+  "shared_between_parts": {
+    "train and validation": {
+      "lots": 0,
+      "identical_maps": 0
+    },
+    "train and test": {
+      "lots": 0,
+      "identical_maps": 0
+    },
+    "validation and test": {
+      "lots": 0,
+      "identical_maps": 0
+    }
+  },
+  "parts_sha256": "85966f73f82f85372d76253d62bf98fad494fb63f099d832559cf1446a4da60c"
+}
