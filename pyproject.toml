@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wafer-vit"
+version = "0.1.0"
+description = "A verified Vision Transformer and a CNN for defect patterns on semiconductor wafer maps (WM-811K)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE.txt", "LICENSE-Modification.txt", "THIRD_PARTY.md"]
+authors = [{ name = "Eunsol Choi" }]
+requires-python = ">=3.11"
+keywords = ["vision-transformer", "wafer-map", "semiconductor", "pytorch", "wm-811k"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Upper limits, because this repository is not maintained continuously and a later major version may break it.
+dependencies = ["torch>=2.14,<3", "numpy>=2,<3", "safetensors>=0.5,<1"]
+
+[project.optional-dependencies]
+data = ["h5py>=3.14,<4"]
+report = ["matplotlib>=3.8,<4"]
+reference = ["torchvision>=0.27,<1", "scikit-learn>=1.6,<2"]
+test = ["pytest>=8,<10"]
+
+[project.urls]
+Repository = "https://github.com/eunsolch/vision-transformer-pytorch"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 125
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I"]
+ignore = ["E501", "B905"]

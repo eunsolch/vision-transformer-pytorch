@@ -1,0 +1,65 @@
+{
+  "versions": {
+    "torch": "2.16.0",
+    "torchvision": "0.29.2"
+  },
+  "machine": "Darwin arm64",
+  "limits": {
+    "float64": 1e-10,
+    "gradients_float64": 1e-09,
+    "float32": 1e-05,
+    "mps": 0.0001
+  },
+  "largest_absolute_difference": {
+    "patch size 8, float64": {
+      "embedding": 0.0,
+      "block 0": 5.3290705182007514e-14,
+      "block 1": 8.704148513061227e-14,
+      "block 2": 1.1901590823981678e-13,
+      "block 3": 1.4033219031261979e-13,
+      "norm": 9.880984919163893e-15,
+      "logits": 2.0317081350640365e-14,
+      "largest value in any block": 64.81297956828782,
+      "gradients": 7.549516567451064e-15
+    },
+    "patch size 8, float32": {
+      "embedding": 0.0,
+      "block 0": 2.193450927734375e-05,
+      "block 1": 4.4345855712890625e-05,
+      "block 2": 5.817413330078125e-05,
+      "block 3": 7.82012939453125e-05,
+      "norm": 4.172325134277344e-06,
+      "logits": 6.9141387939453125e-06,
+      "largest value in any block": 56.02638244628906,
+      "gradients": 6.4373016357421875e-06
+    },
+    "patch size 8, Apple GPU against CPU": {
+      "logits": 7.838010787963867e-06
+    },
+    "patch size 4, float64": {
+      "embedding": 0.0,
+      "block 0": 5.10702591327572e-14,
+      "block 1": 9.592326932761353e-14,
+      "block 2": 1.376676550535194e-13,
+      "block 3": 1.723066134218243e-13,
+      "norm": 9.325873406851315e-15,
+      "logits": 1.0269562977782698e-14,
+      "largest value in any block": 53.740479392253754,
+      "gradients": 8.881784197001252e-15
+    },
+    "patch size 4, float32": {
+      "embedding": 0.0,
+      "block 0": 3.5762786865234375e-05,
+      "block 1": 5.2928924560546875e-05,
+      "block 2": 9.34600830078125e-05,
+      "block 3": 9.250640869140625e-05,
+      "norm": 4.991888999938965e-06,
+      "logits": 8.106231689453125e-06,
+      "largest value in any block": 61.04743957519531,
+      "gradients": 2.4139881134033203e-06
+    },
+    "patch size 4, Apple GPU against CPU": {
+      "logits": 6.496906280517578e-06
+    }
+  }
+}
