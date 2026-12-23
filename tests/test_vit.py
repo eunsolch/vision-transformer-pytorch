@@ -229,8 +229,23 @@ def test_integer_images_are_refused():
 
 
 def available(device):
+    """Skip without the device, and also if PyTorch's own basic operations are wrong on it.
+
+    That happens on the virtual Macs of GitHub Actions. On a real Apple GPU they are right, and the tests run.
+    """
     if not (torch.backends.mps if device == "mps" else torch.cuda).is_available():
         pytest.skip(f"no {device} device here")
+    generator = torch.Generator().manual_seed(0)
+    x, weight, bias = (torch.randn(shape, generator=generator) for shape in ((8, 65, 96), (288, 96), (288,)))
+    operations = {
+        "linear": lambda x, w, b: nn.functional.linear(x, w, b), "matmul": lambda x, w, b: x @ x.transpose(1, 2), "softmax": lambda x, w, b: torch.softmax(x, -1)}
+    wrong = {}
+    for name, operation in operations.items():
+        difference = (operation(x.to(device), weight.to(device), bias.to(device)).cpu() - operation(x, weight, bias)).abs().max().item()
+        if difference > 0.01:
+            wrong[name] = round(difference, 1)
+    if wrong:
+        pytest.skip(f"PyTorch itself calculates wrongly on this {device} device, by up to {wrong}")
     return device
 
 
