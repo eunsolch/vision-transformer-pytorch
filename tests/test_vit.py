@@ -228,14 +228,32 @@ def test_integer_images_are_refused():
         ViT(SMALL)(torch.zeros(1, 3, 24, 24, dtype=torch.uint8))
 
 
-@pytest.mark.parametrize("device", ["mps", "cuda"])
-def test_other_devices_give_the_same_logits(device):
+def available(device):
     if not (torch.backends.mps if device == "mps" else torch.cuda).is_available():
         pytest.skip(f"no {device} device here")
-    model, x = filled(ViT(ViTConfig())), images(8, ViTConfig())
+    return device
+
+
+@pytest.mark.parametrize("device", ["mps", "cuda"])
+@pytest.mark.parametrize("patch", [8, 4])
+def test_other_devices_give_the_same_numbers_at_every_stage(device, patch):
+    config = ViTConfig(patch_size=patch)
+    model, x = filled(ViT(config)), images(8, config)
     with torch.no_grad():
-        expected = model(x)
-        assert (copy.deepcopy(model).to(device)(x.to(device)).cpu() - expected).abs().max() <= MPS_FLOAT32
+        expected, found = stages(model, x), stages(copy.deepcopy(model).to(available(device)), x.to(device))
+    differences = {name: (found[name].cpu() - expected[name]).abs().max().item() for name in ("embedding", *(f"block {i}" for i in range(4)), "norm", "logits")}
+    assert differences["logits"] <= MPS_FLOAT32, differences
+
+
+@pytest.mark.parametrize("device", ["mps", "cuda"])
+def test_attention_on_other_devices_agrees_with_the_formula(device):
+    mha = filled(MultiHeadAttention(ViTConfig())).to(available(device))
+    x = torch.randn(8, 65, 96, generator=torch.Generator().manual_seed(3)).to(device)
+    with torch.no_grad():
+        product, formula = mha(x).cpu(), one_head_after_the_other(mha, x).cpu()
+        on_cpu = mha.cpu()(x.cpu())
+    found = {"scaled_dot_product_attention": (product - on_cpu).abs().max().item(), "formula": (formula - on_cpu).abs().max().item()}
+    assert max(found.values()) <= MPS_FLOAT32, found
 
 
 # --- The defects of the original code, put back -----------------------------------------------
