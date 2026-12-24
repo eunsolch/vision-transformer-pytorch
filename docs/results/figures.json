@@ -1,0 +1,26 @@
+{
+  "figures": {
+    "curves.png": "7ba779854fb2c10bce1acac6118cd9992b4073eb78627980a579df17b315d402",
+    "classes.png": "591d77af10eb8a73b0510dc113f37315bf2e0776cb04cdcdd803c5eecc31ff8a",
+    "confusion-cnn.png": "bba88b7275652104cc4e565a288f3467ad90cf72932748e93e23be7a87f1b4da",
+    "confusion-vit-8.png": "3080a1545c05f9df93813bc0caf7042fc701daf17a660c524fe859300c26327d",
+    "confusion-vit-4.png": "e32d61f33331920a84e969301c7d14f13ab63f9f1455f738889b4305be36b528",
+    "examples.png": "4c8545b68e7bb5c05e8fa762d4a707589cba2dafeb77b3748bb0960ce9db10be"
+  },
+  "drawn_from": {
+    "test.json": "01af50eb54fa405edc444924cb60ec86762907b4dd4d63dd08f50a0358186f45",
+    "runs/cnn-lr0.0003-seed0.json": "3839283db4238053ef3c00d0f3054ea810741bf7c75598b914e22e6b0b494e5f",
+    "runs/cnn-lr0.001-seed0.json": "7f6507b1ea14334f06fad5ff672bb6aa2cc4cc9a3120dfc9d78dd4da3dbd9239",
+    "runs/cnn-lr0.003-seed0.json": "4eed837646668538302b48ad06e84150e82aa5e25b8cb73754f330eab12a7f47",
+    "runs/cnn-lr0.003-seed1.json": "b78f1b59ec56ebc8549bf9cc73cafbeaff33518c6c2083c10dba2618452acf51",
+    "runs/cnn-lr0.003-seed2.json": "4402189e304b3250cc8563077cbed90251cf44b3f7234e3594d92aa62086da9a",
+    "runs/vit-4-lr0.001-seed0.json": "bbe387b0d58dd667bd688b5f964cd4863db30b60249afc708555377a3bc425d4",
+    "runs/vit-4-lr0.001-seed1.json": "ac0ea2856418d2d7a5dca5890620301a68da14019135ccf23617cf4672563dbd",
+    "runs/vit-4-lr0.001-seed2.json": "aacda7cab7d51ad9b48cfea742c3a922278a9ed29e0639ee000f0afd6fa16e20",
+    "runs/vit-8-lr0.0003-seed0.json": "0456c25e3f8a8d45d067fcea0f7ad5b9de2d38f9be1862a891f92476c3b283f0",
+    "runs/vit-8-lr0.001-seed0.json": "4268607c041a7cfd89c4c87a309e189244f30cb2db25dfe0bd87aa5d730c493f",
+    "runs/vit-8-lr0.001-seed1.json": "a91f912d4f54d16b44dea6f5dd5bf1adc5026d02ea1242ed13c69cb9272cca50",
+    "runs/vit-8-lr0.001-seed2.json": "cf5e91935e8a351c73fe98255569a4759ebe14faa71d71422d950c2be6a46b48",
+    "runs/vit-8-lr0.003-seed0.json": "9aba63e002572b5a1b0c4a78bb2ff2027de4a0962063f2dd11003fbabaa7cd43"
+  }
+}

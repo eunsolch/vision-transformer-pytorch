@@ -18,10 +18,16 @@
 >
 > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+**FrancescoSaverioZuppichini/ViT**, https://github.com/FrancescoSaverioZuppichini/ViT
+`Version/vit_3.py` in the Git history of this repository is derived from it. No license was found there, so the MIT License of this repository does not cover that file. The current files contain none of it.
+
+**An Image is Worth 16x16 Words**, https://arxiv.org/abs/2010.11929, Alexey Dosovitskiy et al.
+`assets/figure1.png` to `figure4.png` in the Git history of this repository show figures and text of this paper. The MIT License of this repository does not cover them. The current files contain none of them.
+
 ## Data
 
 **MIR-WM811K**, http://mirlab.org/dataSet/public/MIR-WM811K.zip
-The dataset itself is not in this repository. `docs/results/lots.csv` contains lot names from it, `docs/results/test_predictions.csv` contains labels, and `docs/results/examples.png` shows nine of its wafer maps. The models in `weights/` were trained with it. Its notice, from the readme inside the zip:
+The dataset itself is not in this repository. `lots.csv`, `near_copies.csv` and `test_predictions.csv` in `docs/results` contain lot names, wafer numbers, labels and the authors' groups from it, and `docs/results/examples.png` shows nine of its wafer maps. The models in `weights/` were trained with it. Its notice, from the readme inside the zip:
 
 > Copyright 2015 Jyh-Shing Roger Jang (roger.jang@gmail.com)
 >

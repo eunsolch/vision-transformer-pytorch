@@ -54,7 +54,7 @@ jobs:
       - name: Install the versions the results were made with
         run: |
           if [ "$RUNNER_OS" = Linux ]; then pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.16.0" "torchvision==0.29.2"; fi
-          pip install -c constraints.txt -e ".[data,report,reference,test]" ruff
+          pip install -c constraints.txt -e ".[data,report,reference,test]" "ruff==0.17.8"
       - name: Nothing may be skipped for a missing package
         run: python -c "import h5py, matplotlib, sklearn, torchvision"
       - name: Lint
@@ -63,3 +63,21 @@ jobs:
         run: python -m pytest -q
       - name: The audit of the original code still runs
         run: python tools/audit_original.py
+
+  readme:
+    # The README's install command, with the newest version of every package. The job above keeps versions fixed.
+    name: README installation and examples (newest versions)
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install as the README says
+        run: pip install -e .
+      - name: Run both examples
+        run: |
+          pip install "pytest<10"
+          pip list
+          python -m pytest -q tests/test_readme.py
