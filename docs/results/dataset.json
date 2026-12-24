@@ -53,6 +53,10 @@
     ],
     "labeled_wafers_larger_than_the_image": 3481
   },
+  "wafers_without_a_defective_die": {
+    "all": 58328,
+    "labeled": 1
+  },
   "repeated_maps": {
     "all wafers": {
       "wafers_with_a_twin": 147488,

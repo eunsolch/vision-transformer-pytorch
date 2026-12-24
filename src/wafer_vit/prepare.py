@@ -138,6 +138,7 @@ def describe(w: dict[str, np.ndarray]) -> dict:
         "map_sizes": {"different": len(sizes), "smallest_side": int(np.minimum(w["height"], w["width"]).min()), "largest_side": int(side.max()),
                       "most_common": [[f"{h}x{b}", n] for (h, b), n in sizes.most_common(5)],
                       "labeled_wafers_larger_than_the_image": int((side[labeled] > IMAGE_SIZE).sum())},
+        "wafers_without_a_defective_die": {"all": int((w["defective"] == 0).sum()), "labeled": int((labeled & (w["defective"] == 0)).sum())},
         "repeated_maps": repeats, "identical_labeled_maps_with_different_labels": int((lowest != highest).sum()),
         "original_split": {name: _per_class(w["label"][w["original_part"] == name]) for name in ("Training", "Test")},
         "lost_by_resizing": loss, "parts": parts,

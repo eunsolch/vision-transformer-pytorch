@@ -64,6 +64,14 @@ def test_maps_labels_and_parts_belong_together(folder, records):
         assert set(np.load(folder / "wafers.npz")["part"][data.rows]) == {part}
 
 
+def test_wafers_without_a_defective_die_are_counted(folder):
+    with np.load(folder / "wafers.npz") as f:
+        w = {k: f[k].copy() for k in f.files}
+    w["defective"][:] = 5
+    w["defective"][[np.flatnonzero(w["label"] >= 0)[0], np.flatnonzero(w["label"] < 0)[0]]] = 0
+    assert prepare.describe(w)["wafers_without_a_defective_die"] == {"all": 2, "labeled": 1}
+
+
 def test_the_report_says_that_nothing_leaks(folder):
     leaks = json.loads((folder / "dataset.json").read_text())["shared_between_parts"]
     assert leaks == {pair: {"lots": 0, "identical_maps": 0} for pair in ("train and validation", "train and test", "validation and test")}
