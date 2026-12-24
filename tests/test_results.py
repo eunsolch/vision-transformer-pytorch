@@ -213,7 +213,13 @@ def numbers_in_the_text(data) -> dict[str, list[str]]:
     seeds = {n: [m["per_class"]["Scratch"]["recall"] for m in models_[n]] for n in models_}
     clean_unlabeled = (facts["wafers_without_a_defective_die"]["all"] - facts["wafers_without_a_defective_die"]["labeled"]) / facts["unlabeled"]
 
+    published = np.array(models_["vit-8"][report.published_seed(data, "vit-8")]["confusion"])
+    mistakes = np.array(models_["cnn"][report.published_seed(data, "cnn")]["confusion"])
+
     # What the sentences say without a number
+    np.fill_diagonal(mistakes, 0)
+    three = [CLASSES.index(c) for c in ("Edge-Loc", "Loc", "none")]
+    assert mistakes[np.ix_(three, three)].sum() > 0.5 * mistakes.sum()
     assert [c for c in CLASSES if f1("cnn", c) < f1("vit-8", c)] == ["Random"]
     f1_range = {c: max(f1(n, c) for n in models_) - min(f1(n, c) for n in models_) for c in CLASSES}
     assert {c for c in CLASSES if f1_range[c] < 0.04} == {"Center", "Edge-Ring", "Near-full", "Random", "none"}
@@ -269,8 +275,11 @@ def numbers_in_the_text(data) -> dict[str, list[str]]:
             f"On a typical wafer of this class, about {failing['none']:.0%} of the dies fail",
             f"{data['dataset']['parts']['test']['classes']['none'] / data['test']['wafers']:.0%} of the test wafers are \"none\"",
             f"\"none\" is limited to {facts['parts']['train']['classes']['none']:,} wafers",
+            f"This limit leaves out {facts['removed']['normal_wafers_above_the_limit']:,} labeled wafers, and identical maps another {sum(facts['removed']['same_map_in_another_part'].values()):,}.",
+            f"Of {published[7].sum()} scratches, {published[7, 7]} are recognized and {published[7, NONE]} are called none.",
+            f"with PyTorch {data['latency_environment']['environment']['packages']['torch']} on the CPU and {data['latency_environment']['threads']} threads",
             f"Maps have {facts['map_sizes']['different']} different sizes.",
-            f"{facts['map_sizes']['labeled_wafers_larger_than_the_image']:,} labeled wafers are larger than 64 dies and lose some of them.",
+            f"{facts['map_sizes']['labeled_wafers_larger_than_the_image']:,} labeled wafers have more than 64 dies on one side and lose some of them.",
             f"that is {lost_dies['Scratch']:.0%} of the defective dies of these two classes, and {100 * others[0]:.0f} to {others[-1]:.0%} in the others.",
             f"the limit was set to {data['parity']['limits']['float32']:.0e}.".replace("e-0", "e-"),
             f"they differ by up to {max(blocks):.1e}.".replace("e-0", "e-"),

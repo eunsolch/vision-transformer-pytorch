@@ -118,7 +118,7 @@ def overview_table(data: dict) -> str:
         rows.append([label, f"{final_runs(data, name)[0]['parameters']:,}", f"{mean(x['accuracy'] for x in m):.1%}", f"**{mean(x['macro_f1'] for x in m):.3f}** ({low_high(m)})",
                      f"{mean(x['normal_or_defective']['missed_share'] for x in m):.1%}", f"{mean(x['normal_or_defective']['false_alarm_share'] for x in m):.1%}",
                      f"{cells[name, 1]['median_ms']:.1f} ms"])
-    return table(["Mean of three seeds", "Parameters", "Accuracy", "Macro F1 (lowest to highest seed)", "Missed patterns", "False alarms", "One wafer on the CPU"], rows)
+    return table(["Mean of three seeds", "Parameters", "Accuracy", "Macro F1 (lowest to highest seed)", "Patterns called \"none\"", "\"none\" called a pattern", "One wafer on the CPU"], rows)
 
 
 def metrics_table(data: dict) -> str:

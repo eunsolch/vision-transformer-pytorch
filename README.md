@@ -6,7 +6,7 @@ A Vision Transformer (ViT) and a CNN, both compact, learn to recognize eight def
 
 A wafer is a round disc of silicon with many chips, called dies. A lot is a group of up to 25 wafers that are produced together.
 
-This is a learning and engineering project, not original research, and it does not claim a state-of-the-art result.
+This is an independent portfolio project for learning and engineering. It is not original research and not a product, it does not claim a state-of-the-art result, and it is not maintained continuously.
 
 ![Nine wafer maps, one per class: Center, Donut, Edge-Loc, Edge-Ring, Loc, Near-full, Random, Scratch and none.](docs/results/examples.png)
 
@@ -15,7 +15,7 @@ This is a learning and engineering project, not original research, and it does n
 **The CNN is clearly better than this small Vision Transformer, and smaller patches did not help.** The numbers come from 34,592 test wafers in 2,151 production lots that were not used for training. This test part was opened once, after all models were finished.
 
 <!-- overview -->
-| Mean of three seeds | Parameters | Accuracy | Macro F1 (lowest to highest seed) | Missed patterns | False alarms | One wafer on the CPU |
+| Mean of three seeds | Parameters | Accuracy | Macro F1 (lowest to highest seed) | Patterns called "none" | "none" called a pattern | One wafer on the CPU |
 | --- | --- | --- | --- | --- | --- | --- |
 | Always "none" | 0 | 85.2% | 0.102 | 100% | 0% |  |
 | CNN | 391,209 | 96.7% | **0.866** (0.860 to 0.868) | 4.0% | 2.2% | 0.7 ms |
@@ -55,7 +55,7 @@ flowchart LR
     style space fill:none,stroke:none
 ```
 
-ViT-8 and ViT-4 are the same Vision Transformer [[3]](#references) with patches of 8x8 and 4x4 pixels:
+ViT-8 and ViT-4 are the same Vision Transformer [[3]](#references) with patches of 8x8 and 4x4 pixels. The CNN has four 3x3 convolutions with BatchNorm and ReLU, from 32 to 256 channels, with max pooling between them and an average over the image at the end. The Vision Transformer:
 
 ```mermaid
 flowchart LR
@@ -99,9 +99,9 @@ flowchart LR
 
 **"none" does not mean free of defects.** On a typical wafer of this class, about 10% of the dies fail as well, but in no named pattern.
 
-**Only training is balanced.** 85% of the test wafers are "none", as in the labeled data. In training, "none" is limited to 30,000 wafers, and rare classes weigh more in the loss.
+**Only training is balanced.** 85% of the test wafers are "none", as in the labeled data. In training, "none" is limited to 30,000 wafers, and rare classes weigh more in the loss. This limit leaves out 56,933 labeled wafers, and identical maps another 1,879.
 
-**The images are 64x64.** Maps have 632 different sizes. Each one is padded to a square and resized with nearest neighbor, so no die becomes a mixture. Three channels say for every pixel: outside the wafer, normal die, or defective die. 3,481 labeled wafers are larger than 64 dies and lose some of them. In Scratch and Edge-Ring, these large wafers lose about half of their defective dies. Over all wafers, that is 14% of the defective dies of these two classes, and 1 to 5% in the others.
+**The images are 64x64.** Maps have 632 different sizes. Each one is padded to a square and resized with nearest neighbor, so no die becomes a mixture. Three channels say for every pixel: outside the wafer, normal die, or defective die. 3,481 labeled wafers have more than 64 dies on one side and lose some of them. In Scratch and Edge-Ring, these large wafers lose about half of their defective dies. Over all wafers, that is 14% of the defective dies of these two classes, and 1 to 5% in the others.
 
 ## Is the Vision Transformer right?
 
@@ -119,7 +119,7 @@ The original code of this repository normalized twice before each MLP and had no
 
 - **In float64, both calculate the same** up to rounding, for outputs and gradients.
 - **In float32, one limit was missed.** Before the comparison, the limit was set to 1e-5. The final outputs and the gradients meet it, but the outputs of the encoder blocks do not: they differ by up to 9.3e-5. These values are as large as 61, where float32 has only about seven digits, and in float64 the difference disappears. So it is rounding and not another calculation. The limit was not raised afterwards.
-- **The Apple GPU agrees with the CPU** within 7.8e-6 for the logits. The code also accepts CUDA, but this was never tested.
+- **The Apple GPU agrees with the CPU** within 7.8e-6 for the logits. This was measured on a real Mac; CI skips it, because PyTorch itself calculates wrongly on the virtual GPU there. The code also accepts CUDA, but this was never tested.
 
 [Tests](tests/test_vit.py) put the old defects back and show that this comparison notices them. The [audit](docs/audit.md) lists everything that was found in the original code.
 
@@ -135,9 +135,15 @@ All numbers here are means of the three seeds.
 - **Missed patterns and false alarms:** of the 5,106 test wafers with a pattern, the CNN calls 204 "none", and ViT-8 372. Of the 29,486 others, the CNN reports a pattern for 638, and ViT-8 for 1,178.
 - **Without the near-copies,** all scores are 0.015 to 0.018 lower, and the CNN leads by practically the same distance ([table](docs/results/README.md#without-the-near-copies)).
 
-**ViT-8 does not overfit. It learns too little.** In the last epoch, its loss is about as high on the training wafers (0.27 to 0.30) as in validation (0.28 to 0.29). The CNN reaches 0.16 to 0.17 on both. So the gap is already there on wafers that the models were trained on. Whether longer training, other settings or a larger model would close it was not tested.
+**ViT-8 already learns less on the training wafers.** In the last epoch, its loss is about as high on the training wafers (0.27 to 0.30) as in validation (0.28 to 0.29). The CNN reaches 0.16 to 0.17 on both. So the gap is already there on wafers that the models were trained on. The two parts have different shares of "none", so this does not rule out overfitting on rare classes.
 
-Confusion matrices, precision, recall, learning curves and all runs: [docs/results](docs/results/README.md).
+**Possible reasons, not tested:** a convolution compares neighbouring dies from the first layer on, and uses the same weights everywhere on the wafer. The Vision Transformer has to learn neighbourhood and position from the training wafers. A patch of 8x8 pixels also turns a thin scratch into a few numbers at once, but smaller patches did not solve this. Longer training, other settings or a larger model might.
+
+| CNN, the published model | ViT-8, the published model |
+|---|---|
+| ![Confusion matrix of the CNN. More than half of the mistakes are between Edge-Loc, Loc and none.](docs/results/confusion-cnn.png) | ![Confusion matrix of ViT-8. Of 239 scratches, 74 are recognized and 112 are called none.](docs/results/confusion-vit-8.png) |
+
+Precision, recall, learning curves, all confusion matrices and all runs: [docs/results](docs/results/README.md).
 
 ## Patch size 8 or 4
 
@@ -156,7 +162,7 @@ Confusion matrices, precision, recall, learning curves and all runs: [docs/resul
 | Recall Scratch, mean of three seeds | 0.375 | 0.283 |
 <!-- end -->
 
-**There is no sign that smaller patches help.** They show finer details, which might help with thin scratches. But ViT-4 finds 28% of the scratches and ViT-8 38%, a difference of 9 points (3 to 16), and the seeds overlap. For Edge-Loc and Loc the recall is the same, with more wrong answers. For Center it is 3.5 points higher (2.3 to 5.0). By the rules, a single class is a hint and not a result.
+**Overall, smaller patches did not help.** They show finer details, which might help with thin scratches. But ViT-4 finds 28% of the scratches and ViT-8 38%, a difference of 9 points (3 to 16), and the seeds overlap. For Edge-Loc and Loc the recall is the same, with more wrong answers. For Center it is 3.5 points higher (2.3 to 5.0). By the rules, a single class is a hint and not a result.
 
 **Training chance is as large as the difference.** One of the three ViT-4 models, the published one, scored higher than every ViT-8 model. By the rules, ViT-8 is better on all test wafers, but without the near-copies there is no clear difference. What can be said: smaller patches brought no gain here, and they cost time.
 
@@ -184,7 +190,7 @@ ViT-4 used the learning rate that was best for ViT-8, and equally many epochs. W
 - **32 wafers at once:** the order changes. ViT-8 needs only 0.36 times as long as the CNN, and ViT-4 2.38 times.
 - **Counting multiplications does not predict the time.** ViT-4 needs 5.0 times as many as ViT-8, but 2.35 times as long for one wafer and 6.61 times for 32.
 
-The time runs from the 64x64 maps in memory to the class numbers. Reading and resizing the original maps is not included. Every value comes from 120 samples in six rounds, each round with another order of the models. At every check, the Mac was on mains power and cool, and no measurement had to be repeated.
+Measured on an Apple M2 with 8 GB of memory and no fan, with PyTorch 2.16.0 on the CPU and 4 threads. The time runs from the 64x64 maps in memory to the class numbers. Reading and resizing the original maps is not included. Every value comes from 120 samples in six rounds, each round with another order of the models. At every check, the Mac was on mains power and cool, and no measurement had to be repeated.
 
 ## Try it
 
@@ -238,6 +244,7 @@ print(tuple(model(torch.zeros(2, 3, 32, 32)).shape))
 pip install -c constraints.txt -e ".[data,report,reference,test]"    # the versions used here, Python 3.12 or later
 pytest                                      # no download, no GPU
 python tools/audit_original.py              # what was wrong in the original code
+python tools/verify_model.py --out artifacts/parity.json    # comparison with torchvision, on a Mac also with its GPU
 
 python -m wafer_vit.wm811k                  # downloads 345 MB; with the next step, 5 GB on the disk
 python -m wafer_vit.prepare                 # images, split and leakage checks
