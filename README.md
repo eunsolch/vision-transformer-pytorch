@@ -41,18 +41,16 @@ Before a finished wafer is cut into chips, every die on it is tested, and the ma
 ## How it works
 
 ```mermaid
-flowchart TB
-    file["MIR-WM811K.zip, 811,457 wafers<br/>checked by SHA-256, read as plain data"]
-    file --> labeled["172,950 labeled wafers<br/>unlabeled ones are not used, and not called normal"]
-    labeled --> split["Split by production lot, 60 / 20 / 20<br/>no identical maps in two parts"]
-    split --> image["64x64 pixels, three channels:<br/>outside, normal die, defective die"]
-    image --> train["Training<br/>45,251 wafers"]
-    image --> validation["Validation<br/>34,295 wafers"]
-    image --> test["Test<br/>34,592 wafers"]
-    train --> models["CNN, ViT-8 and ViT-4<br/>three random seeds each"]
-    validation -- "learning rate, best epoch" --> models
-    models -- "all nine models, once" --> test
-    models --> latency["Latency on a laptop CPU"]
+flowchart LR
+    data["172,950 labeled<br/>wafer maps"] --> split["Split by lot,<br/>resized to 64x64"]
+    split --> train["Training<br/>45,251 wafers"]
+    split --> validation["Validation<br/>34,295 wafers"]
+    split --> test["Test<br/>34,592 wafers"]
+    train --> models["CNN, ViT-8, ViT-4,<br/>three seeds each"]
+    validation -- "learning rate,<br/>best epoch" --> models
+    models --> result["One evaluation of<br/>all nine models"]
+    test --> result
+    models --> latency["CPU latency"]
 ```
 
 ViT-8 and ViT-4 are the same Vision Transformer [[3]](#references) with patches of 8x8 and 4x4 pixels:
@@ -87,6 +85,8 @@ flowchart LR
 | Lots | 10,762 |  | 6,449 | 2,147 | 2,151 |
 <!-- end -->
 
+**Only labeled wafers are used.** The other 638,507 are not treated as normal ones. The original file is checked by SHA-256 and read as plain data. The pickle file in the same archive could run code when opened, so it stays closed.
+
 **No lot is on two sides.** Wafers of one lot went through the machines together and look alike. A random split of single wafers would put such siblings into training and test, and measure how well a model remembers lots. This is also not the split of the dataset's authors, so the scores cannot be compared with papers that split differently.
 
 **Identical maps are removed.** 6,534 labeled wafers have an identical twin, counting rotated and mirrored maps, and almost always it is in another lot. A wafer is removed from training if its map also exists in validation or test, and from validation if it exists in the test part.
@@ -97,7 +97,7 @@ flowchart LR
 
 **Only training is balanced.** 85% of the test wafers are "none", as in the labeled data. In training, "none" is limited to 30,000 wafers, and rare classes weigh more in the loss.
 
-**The images are 64x64.** Maps have 632 different sizes. Each one is padded to a square and resized with nearest neighbor, so no die becomes a mixture. 3,481 labeled wafers are larger than 64 dies and lose some of them. In Scratch and Edge-Ring, these large wafers lose about half of their defective dies. Over all wafers, that is 14% of the defective dies of these two classes, and 1 to 5% in the others.
+**The images are 64x64.** Maps have 632 different sizes. Each one is padded to a square and resized with nearest neighbor, so no die becomes a mixture. Three channels say for every pixel: outside the wafer, normal die, or defective die. 3,481 labeled wafers are larger than 64 dies and lose some of them. In Scratch and Edge-Ring, these large wafers lose about half of their defective dies. Over all wafers, that is 14% of the defective dies of these two classes, and 1 to 5% in the others.
 
 ## Is the Vision Transformer right?
 

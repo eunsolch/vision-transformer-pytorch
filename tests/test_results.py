@@ -261,7 +261,7 @@ def numbers_in_the_text(data) -> dict[str, list[str]]:
             f"**{macro['cnn']:.3f} is not a promise for any new lot.** In one of the two groups of lots in this dataset the CNN reaches {report.mean(level['cnn', 'Training']):.2f}, "
             f"in the other {report.mean(level['cnn', 'Test']):.2f}",
             f"WM-811K has {facts['wafers']:,} wafers, and almost four out of five were never labeled.",
-            f"MIR-WM811K.zip, {facts['wafers']:,} wafers<br/>", f"{facts['labeled']:,} labeled wafers<br/>",
+            f"{facts['labeled']:,} labeled<br/>wafer maps", f"The other {facts['unlabeled']:,} are not treated as normal ones.",
             *(f"{part}<br/>{facts['parts'][part.lower()]['wafers']:,} wafers" for part in ("Validation", "Test")), f"Training<br/>{facts['parts']['train']['wafers']:,} wafers",
             f"{facts['repeated_maps']['labeled, rotated or mirrored']['wafers_with_a_twin']:,} labeled wafers have an identical twin, counting rotated and mirrored maps",
             f"{data['test']['near_copies']} of the {one['defective']:,} test wafers with a pattern have such a near-copy",
