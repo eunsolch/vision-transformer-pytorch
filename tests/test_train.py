@@ -111,3 +111,14 @@ def test_learning_rates_are_chosen_by_validation_only():
 def test_training_works_on_the_apple_gpu(parts, tmp_path):
     result = train.run(SETTINGS._replace(epochs=1, device="mps", model="vit-8"), *parts, tmp_path)
     assert np.isfinite(result["epochs"][0]["train_loss"])
+
+
+@pytest.mark.skipif(not torch.backends.mps.is_available(), reason="no Apple GPU here")
+def test_the_apple_gpu_gets_its_memory_back_after_each_validation(parts):
+    """PyTorch keeps freed memory for later. With batches of different sizes it kept 1 GB more after every epoch of ViT-4,
+    until macOS ended the training."""
+    model = models.build("cnn").to("mps")
+    torch.zeros(50_000_000, device="mps")  # 200 MB, free again at once, but kept by PyTorch
+    assert torch.mps.driver_allocated_memory() > 150e6
+    train.scores(model, parts[1].maps, "mps")
+    assert torch.mps.driver_allocated_memory() < 100e6

@@ -67,10 +67,19 @@ def parameter_groups(model: nn.Module, weight_decay: float) -> list[dict]:
     return [{"params": decayed, "weight_decay": weight_decay}, {"params": spared, "weight_decay": 0.0}]
 
 
+def _release_memory(device: str) -> None:
+    """Without this, PyTorch keeps more memory of the Apple GPU after every change of the batch size, until macOS ends the process."""
+    if device == "mps":
+        torch.mps.empty_cache()
+
+
 @torch.no_grad()
 def scores(model: nn.Module, maps: np.ndarray, device: str, batch_size: int = 1024) -> torch.Tensor:
     model.eval()
-    return torch.cat([model(to_channels(torch.from_numpy(np.array(maps[i : i + batch_size])).to(device))).cpu() for i in range(0, len(maps), batch_size)])
+    _release_memory(device)
+    found = torch.cat([model(to_channels(torch.from_numpy(np.array(maps[i : i + batch_size])).to(device))).cpu() for i in range(0, len(maps), batch_size)])
+    _release_memory(device)
+    return found
 
 
 def validate(model: nn.Module, part: Part, weights: torch.Tensor, device: str) -> tuple[float, dict]:
