@@ -1,5 +1,6 @@
 """The latency tool and its statistics. Speed itself is never tested."""
 import json
+import sys
 
 import pytest
 import torch
@@ -82,16 +83,18 @@ def test_a_stopped_benchmark_keeps_everything_and_continues(weights, monkeypatch
     """The child of the second block writes one accepted and one rejected measurement, and dies."""
     started, out = [], weights / "out"
 
-    def child(name, number, position, batches, *_):
+    def child(name, number, position, batches, weights, check, target):
         started.append((name, number, tuple(batches)))
         rows = [{**row(name, number, b, 5), "position": position} for b in batches]
         if len(started) == 2:
-            return 1, [rows[0], {**rows[1], "accepted": False}], ""
-        return 0, rows, ""
+            rows[1]["accepted"] = False
+        with target.open("a") as f:
+            f.writelines(json.dumps(r) + "\n" for r in rows)
+        return int(len(started) == 2), rows
 
     monkeypatch.setattr(latency, "ORDERS", [("cnn", "vit-8"), ("vit-8", "cnn")])
     monkeypatch.setattr(latency, "start_block", child)
-    with pytest.raises(SystemExit, match="vit-8 stopped without a message"):
+    with pytest.raises(SystemExit, match="vit-8 stopped in round 1"):
         latency.run(out, weights, check=False, rest=0)
     assert [r["accepted"] for r in rows_of(out)] == [True, True, True, False]
     latency.run(out, weights, check=False, rest=0)
@@ -99,6 +102,25 @@ def test_a_stopped_benchmark_keeps_everything_and_continues(weights, monkeypatch
     rows = rows_of(out)
     assert sum(r["accepted"] for r in rows) == 8 and sum(not r["accepted"] for r in rows) == 1
     assert len(json.loads((out / "latency_environment.json").read_text())["starts"]) == 2
+
+
+def test_every_measurement_is_in_the_file_before_the_next_one_starts(tmp_path, monkeypatch):
+    """The child of this test prints one measurement, waits until it can read it in the file, and then prints the next."""
+    target, child = tmp_path / "latency.jsonl", tmp_path / "child"
+    child.write_text(f"""#!{sys.executable}
+import json, pathlib, time
+print(json.dumps({{"accepted": False}}), flush=True)
+target, end = pathlib.Path({str(target)!r}), time.time() + 10
+while time.time() < end and not (target.exists() and target.read_text().endswith("\\n")):
+    time.sleep(0.01)
+print(json.dumps({{"accepted": True, "first": target.read_text() if target.exists() else ""}}), flush=True)
+raise SystemExit(3)
+""")
+    child.chmod(0o755)
+    monkeypatch.setattr(latency.sys, "executable", str(child))
+    code, rows = latency.start_block("cnn", 0, 0, [1], tmp_path, False, target)
+    assert code == 3 and [r["accepted"] for r in rows] == [False, True] and rows == rows_of(tmp_path)
+    assert rows[1]["first"] == '{"accepted": false}\n'
 
 
 def test_only_the_three_reasons_of_the_protocol_reject_a_measurement():
@@ -120,17 +142,26 @@ def test_anything_else_stops_the_benchmark(weights, monkeypatch, capsys):
         latency.block("cnn", 0, 0, [1], weights, check=True)
     line, = capsys.readouterr().out.splitlines()  # the measurement is written before the benchmark stops
     assert not json.loads(line)["accepted"] and len(json.loads(line)["samples_ms"]) == 20
+    assert json.loads(line)["before"] == {"mains": True, "low_power": False, "thermal": 0}
 
 
-def test_a_block_waits_until_the_mac_is_cool(monkeypatch):
-    states, naps = iter([2, 1, 0]), []
+def test_a_block_waits_until_the_mac_is_cool_and_never_gives_up(monkeypatch, capsys):
+    states, naps = iter([2, *[1] * 500, 0]), []
     monkeypatch.setattr(latency, "read_conditions", lambda _: conditions.Conditions(True, False, next(states), 1))
     monkeypatch.setattr(latency.time, "sleep", naps.append)
-    latency.wait_until_ready("cnn")
-    assert len(naps) == 2
+    assert latency.wait_until_ready("cnn").thermal == 0 and len(naps) == 501
+    assert capsys.readouterr().err.splitlines() == ["cnn: waiting until the Mac is cool"]  # said once
     monkeypatch.setattr(latency, "read_conditions", lambda _: conditions.Conditions(False, False, 0, 1))
     with pytest.raises(SystemExit, match="mains power"):
         latency.wait_until_ready("cnn")
-    monkeypatch.setattr(latency, "read_conditions", lambda _: conditions.Conditions(True, False, 1, 1))
-    with pytest.raises(SystemExit, match="did not cool down"):
-        latency.wait_until_ready("cnn")
+
+
+def test_a_repeated_measurement_waits_until_the_mac_is_cool_again(weights, monkeypatch, capsys):
+    """Thermal state: 0 before, 2 after the first try, then 1 and 0 while waiting, and 1 after the second try."""
+    states = iter([0, 2, 1, 0, 1])
+    monkeypatch.setattr(latency, "read_conditions", lambda _: conditions.Conditions(True, False, next(states), 1))
+    monkeypatch.setattr(latency.time, "sleep", lambda _: None)
+    latency.block("cnn", 0, 0, [1], weights, check=True)
+    first, second = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [first["accepted"], second["accepted"]] == [False, True]
+    assert [first["before"]["thermal"], second["before"]["thermal"]] == [0, 0] and [first["conditions"]["thermal"], second["conditions"]["thermal"]] == [2, 1]

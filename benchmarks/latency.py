@@ -2,8 +2,8 @@
 
     python -m benchmarks.latency --out artifacts/my-mac     # uses the published weights; the dataset is not needed
 
-Every model runs in its own fresh process in every round. Each block is written to the file as soon as it ends,
-and rejected measurements stay there. After an interruption the same command continues with what is missing.
+Every model runs in its own fresh process in every round. Each measurement is written to the file at once, and
+rejected ones stay there. After an interruption the same command continues with what is missing.
 """
 from __future__ import annotations
 
@@ -22,13 +22,12 @@ import torch
 from wafer_vit import machine, models
 from wafer_vit.preprocess import to_channels
 
-from .conditions import cpu_times, no_rule_for, problems, read_conditions, share
+from .conditions import Conditions, cpu_times, no_rule_for, problems, read_conditions, share
 
 ROOT = Path(__file__).resolve().parents[1]
 WEIGHTS = ROOT / "weights"
 BATCHES = (1, 32)
 WARMUP, SAMPLES, THREADS, REST_SECONDS, ATTEMPTS = 10, 20, 4, 20, 4
-LONGEST_WAIT = 900  # seconds, for the Mac to cool down before a block
 ORDERS = [list(itertools.permutations(models.NAMES))[i] for i in (0, 3, 4, 1, 2, 5)]  # neighbouring rounds start differently
 
 
@@ -55,24 +54,29 @@ def measure(model: torch.nn.Module, maps: torch.Tensor, *, warmup: int = WARMUP,
     return times, (after[0] - before[0], after[1] - before[1])
 
 
-def wait_until_ready(name: str) -> None:
-    """A block starts only on mains power, without low-power mode, and with the thermal state "nominal"."""
-    for _ in range(0, LONGEST_WAIT, REST_SECONDS):
+def wait_until_ready(name: str, *, repeat: bool = False) -> Conditions:
+    """Waits for the thermal state "nominal", as long as it takes, and returns the conditions at that moment.
+
+    A block starts only on mains power. A repeated measurement without mains power is rejected afterwards.
+    """
+    told = False
+    while True:
         now = read_conditions(1.0)  # nothing was measured yet
         if stop := no_rule_for(now):
             raise SystemExit(stop)
-        if not now.mains:
+        if not now.mains and not repeat:
             raise SystemExit(f"stopped before {name}: the Mac is not on mains power")
         if now.thermal == 0:
-            return
+            return now
+        if not told:
+            print(f"{name}: waiting until the Mac is cool", file=sys.stderr, flush=True)
+            told = True
         time.sleep(REST_SECONDS)
-    raise SystemExit(f"stopped before {name}: the Mac did not cool down")
 
 
 def block(name: str, number: int, position: int, batches: list[int], weights: Path, check: bool) -> None:
     """One model in one round, in this process. Prints one line per measurement."""
-    if check:
-        wait_until_ready(name)
+    before = wait_until_ready(name) if check else None
     torch.set_num_threads(THREADS)
     model = models.load(weights / f"{name}.safetensors")
     for batch in batches:
@@ -82,21 +86,29 @@ def block(name: str, number: int, position: int, batches: list[int], weights: Pa
             stop = no_rule_for(now) if check else None
             found = [stop] if stop else problems(now) if check else []
             print(json.dumps({"model": name, "round": number, "position": position, "batch": batch, "attempt": attempt, "accepted": not found,
-                              "problems": found, "conditions": now._asdict(), "samples_ms": [round(t, 4) for t in times]}), flush=True)
+                              "problems": found, "before": before and {k: v for k, v in before._asdict().items() if k != "performance_share"},
+                              "conditions": now._asdict(), "samples_ms": [round(t, 4) for t in times]}), flush=True)
             if stop:
                 raise SystemExit(stop)
             if not found:
                 break
             time.sleep(REST_SECONDS)
+            before = wait_until_ready(name, repeat=True)
         else:
             raise SystemExit(f"stopped: {ATTEMPTS} attempts for {name} were rejected")
 
 
-def start_block(name: str, number: int, position: int, batches: list[int], weights: Path, check: bool) -> tuple[int, list[dict], str]:
-    """``block`` in a new process: its return code, its measurements and its message."""
-    child = subprocess.run([sys.executable, "-m", "benchmarks.latency", "--block", name, str(number), str(position), ",".join(map(str, batches)),
-                            "--weights", str(weights.resolve()), *([] if check else ["--no-check"])], cwd=ROOT, capture_output=True, text=True)
-    return child.returncode, [json.loads(line) for line in child.stdout.splitlines()], child.stderr.strip()
+def start_block(name: str, number: int, position: int, batches: list[int], weights: Path, check: bool, target: Path) -> tuple[int, list[dict]]:
+    """``block`` in a new process: its return code and its measurements. Each one is in the file ``target`` before the next one starts."""
+    command = [sys.executable, "-m", "benchmarks.latency", "--block", name, str(number), str(position), ",".join(map(str, batches)),
+               "--weights", str(weights.resolve()), *([] if check else ["--no-check"])]
+    rows = []
+    with target.open("a", encoding="utf-8") as f, subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, text=True) as child:
+        for line in child.stdout:
+            f.write(line)
+            f.flush()
+            rows.append(json.loads(line))
+    return child.returncode, rows
 
 
 def run(out: Path, weights: Path, *, check: bool = True, rest: float = REST_SECONDS) -> None:
@@ -121,13 +133,11 @@ def run(out: Path, weights: Path, *, check: bool = True, rest: float = REST_SECO
     record.write_text(json.dumps({**facts, "starts": starts}, indent=2) + "\n", encoding="utf-8")
     for number, position, name, batches in planned:
         time.sleep(rest)
-        code, rows, message = start_block(name, number, position, batches, weights, check)
-        with target.open("a", encoding="utf-8") as f:
-            f.writelines(json.dumps(r) + "\n" for r in rows)
+        code, rows = start_block(name, number, position, batches, weights, check, target)
         accepted = sum(r["accepted"] for r in rows)
         print(f"round {number + 1}, {name}: {accepted} accepted, {len(rows) - accepted} rejected", flush=True)
         if code:
-            raise SystemExit(message.splitlines()[-1] if message else f"{name} stopped without a message")
+            raise SystemExit(f"{name} stopped in round {number + 1}. The same command continues.")
 
 
 def main() -> None:
