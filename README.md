@@ -46,11 +46,13 @@ flowchart LR
     split --> train["Training<br/>45,251 wafers"]
     split --> validation["Validation<br/>34,295 wafers"]
     split --> test["Test<br/>34,592 wafers"]
-    train --> models["CNN, ViT-8, ViT-4,<br/>three seeds each"]
+    train --> models["CNN, ViT-8<br/>and ViT-4,<br/>three seeds each"]
     validation -- "learning rate,<br/>best epoch" --> models
-    models --> result["One evaluation of<br/>all nine models"]
+    models --> result["One evaluation<br/>of all models"]
     test --> result
     models --> latency["CPU latency"]
+    result ~~~ space[" "]
+    style space fill:none,stroke:none
 ```
 
 ViT-8 and ViT-4 are the same Vision Transformer [[3]](#references) with patches of 8x8 and 4x4 pixels:
@@ -65,6 +67,8 @@ flowchart LR
         attention["LayerNorm, attention with 4 heads,<br/>add the input"] --> mlp["LayerNorm, MLP with 384 units and GELU,<br/>add the input"]
     end
     mlp --> norm["LayerNorm<br/>of the [CLS] token"] --> classes["Scores for<br/>9 classes"]
+    classes ~~~ space[" "]
+    style space fill:none,stroke:none
 ```
 
 ## Data
