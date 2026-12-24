@@ -45,4 +45,4 @@ The double LayerNorm was added in this repository. The missing final LayerNorm i
 
 ## What was done about it
 
-The model was corrected and not replaced: [`src/wafer_vit/vit.py`](../src/wafer_vit/vit.py) is the same file with its history. Each wrong or unchecked part above has a [test](../tests/test_vit.py) that puts the defect back and shows that the comparison with torchvision notices it. The training code was written anew.
+The model was corrected and not replaced: [`src/wafer_vit/vit.py`](../src/wafer_vit/vit.py) is the same file with its history. For both wrong parts of the model, and for the wrong scale of `vit_3.py`, a [test](../tests/test_vit.py) puts the defect back and shows that the comparison with torchvision notices it. Impossible settings, misspelled settings and images of another size are now refused, and tests check that. The training code was written anew.

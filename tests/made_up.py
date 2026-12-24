@@ -17,7 +17,7 @@ def wafer(kind, rng, height=26, width=30):
     r = np.hypot((y - height / 2) / (height / 2), (x - width / 2) / (width / 2))
     chosen = {
         "Center": r < 0.35, "Donut": (r > 0.35) & (r < 0.65), "Edge-Loc": (r > 0.7) & (x > width * 0.6) & (y > height * 0.4),
-        "Edge-Ring": r > 0.8, "Loc": (abs(y - height * 0.3) < 3) & (abs(x - width * 0.35) < 3), "Near-full": r < 2,
+        "Edge-Ring": r > 0.8, "Loc": (abs(y - height * 0.3) < 3) & (abs(x - width * 0.35) < 3), "Near-full": rng.random(m.shape) < 0.9,
         "Random": rng.random(m.shape) < 0.4, "Scratch": abs(y - x * height / width) < 1, "none": np.zeros_like(m, bool),
     }[kind]
     noise = rng.random(m.shape) < 0.03

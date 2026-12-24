@@ -56,7 +56,8 @@ def compare(
     """Macro F1 of ``second`` minus ``first``, each averaged over its training seeds, with a 95% interval.
 
     The interval comes from drawing whole lots with replacement, because wafers of one lot resemble each
-    other. It covers the choice of the test lots, not the choice of the training data.
+    other. It covers the choice of the test lots. It does not cover the training data or the random seed: the
+    trained models stay the same in every draw.
     """
     names, lot_of = np.unique(lots, return_inverse=True)
 
@@ -76,11 +77,16 @@ def compare(
     def interval(difference):
         return [round(float(x), 6) for x in np.percentile(difference[1:], [2.5, 97.5], axis=0)]
 
+    def recalls(i):
+        a, b = recall[0][:, i], recall[1][:, i]
+        return {"first": float(a[0]), "first_interval_95": interval(a), "second": float(b[0]), "second_interval_95": interval(b),
+                "difference": float(b[0] - a[0]), "interval_95": interval(b - a)}
+
     change = f1[1] - f1[0]
     low, high = interval(change)
     return {
         "first": float(f1[0][0]), "second": float(f1[1][0]), "difference": float(change[0]), "interval_95": [low, high],
         "verdict": "second is better" if low > 0 else "second is worse" if high < 0 else "no clear difference",
-        "recall": {c: {"difference": float((recall[1] - recall[0])[0, i]), "interval_95": interval((recall[1] - recall[0])[:, i])} for i, c in enumerate(CLASSES)},
+        "recall": {c: recalls(i) for i, c in enumerate(CLASSES)},
         "lots": len(names), "repeats": repeats,
     }

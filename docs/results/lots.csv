@@ -311,10 +311,14 @@ lot1466,train
 lot1470,validation
 lot1472,test
 lot1496,test
+lot1497,removed
 lot1530,train
+lot1537,removed
 lot1538,validation
 lot1541,test
+lot1542,removed
 lot1551,validation
+lot1552,removed
 lot1556,train
 lot1558,test
 lot1565,train
@@ -534,6 +538,7 @@ lot3577,train
 lot3578,train
 lot3579,validation
 lot3580,validation
+lot3583,removed
 lot3584,test
 lot3620,train
 lot3634,test
@@ -1038,6 +1043,7 @@ lot6696,train
 lot6697,test
 lot6700,train
 lot6705,test
+lot6713,removed
 lot6714,test
 lot6743,train
 lot6747,train

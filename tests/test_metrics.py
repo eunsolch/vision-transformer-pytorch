@@ -73,3 +73,12 @@ def test_whole_lots_are_resampled():
     together, apart = np.array(["one"] * 50 + [f"l{i // 10}" for i in range(950)]), np.array([f"w{i}" for i in range(1000)])
     wide, narrow = (metrics.compare(labels, [a], [b], lots, repeats=400)["interval_95"] for lots in (together, apart))
     assert wide[1] == 0 and narrow[1] < 0  # without that lot there is no difference at all
+
+
+def test_the_recall_of_each_model_has_an_interval_too():
+    labels, good = answers(right=0.95)
+    lots, bad = np.array([f"lot{i // 10}" for i in range(len(labels))]), np.where(labels == 4, NONE, good)
+    found = metrics.compare(labels, [good], [bad], lots, repeats=200)["recall"]["Loc"]
+    assert found["first"] == pytest.approx(metrics.evaluate(labels, good)["per_class"]["Loc"]["recall"]) and found["second"] == 0
+    assert found["first_interval_95"][0] < found["first"] < found["first_interval_95"][1] and found["second_interval_95"] == [0, 0]
+    assert found["difference"] == pytest.approx(found["second"] - found["first"])

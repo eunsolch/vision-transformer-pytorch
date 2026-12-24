@@ -1,6 +1,6 @@
 """The model against independent references: torchvision's VisionTransformer and PyTorch's attention.
 
-The last part puts every defect of the original code back and shows that these comparisons notice it.
+The last part puts the defects of the original models back and shows that these comparisons notice them.
 """
 import copy
 import math

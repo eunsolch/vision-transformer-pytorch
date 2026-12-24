@@ -42,7 +42,7 @@ def commit() -> str:
     """The version of the code, with a note if files were changed since."""
     root = str(Path(__file__).resolve().parents[2])
     number = output("git", "-C", root, "rev-parse", "HEAD").strip()
-    changed = output("git", "-C", root, "status", "--porcelain", "--", "src", "pyproject.toml")
+    changed = output("git", "-C", root, "status", "--porcelain", "--", "src", "benchmarks", "pyproject.toml")
     return (number or "unknown") + (" with local changes" if changed else "")
 
 

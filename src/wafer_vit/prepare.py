@@ -150,10 +150,12 @@ def publish(folder: Path, out: Path) -> None:
     """What the repository contains about the data: the report, and the part of every labeled lot. No wafer maps."""
     out.mkdir(parents=True, exist_ok=True)
     (out / "dataset.json").write_text((folder / "dataset.json").read_text(encoding="utf-8"), encoding="utf-8")
-    side = {s.TRAIN: "train", s.TRAIN_UNUSED: "train", s.VALIDATION: "validation", s.TEST: "test"}
+    side = {s.DUPLICATE: "removed", s.TRAIN: "train", s.TRAIN_UNUSED: "train", s.VALIDATION: "validation", s.TEST: "test"}
     with np.load(folder / "wafers.npz", allow_pickle=False) as f:
-        known = np.isin(f["part"], list(side))  # duplicates were taken out of a part, but their lot stays where it is
-        lots = {lot: side[part] for lot, part in zip(f["lot"][known].tolist(), f["part"][known].tolist())}
+        labeled = f["part"] != s.UNUSED
+        lots, parts = f["lot"][labeled], f["part"][labeled]
+    order = np.argsort(parts != s.DUPLICATE, kind="stable")  # removed wafers first, so that a lot is only called removed if no wafer is left
+    lots = {lot: side[part] for lot, part in zip(lots[order].tolist(), parts[order].tolist())}
     with (out / "lots.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["lot", "part"])
