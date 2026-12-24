@@ -78,8 +78,11 @@ def validate(model: nn.Module, part: Part, weights: torch.Tensor, device: str) -
     return nn.functional.cross_entropy(logits, labels, weights).item(), metrics.evaluate(part.labels, logits.argmax(1).numpy())
 
 
-def run(settings: Settings, training: Part, validation: Part, folder: Path, after_epoch: Callable[[int], None] | None = None) -> dict:
-    """One training. Writes ``run.json`` and the weights of the best epoch, and continues an interrupted run."""
+def run(settings: Settings, training: Part, validation: Part, folder: Path, after_epoch: Callable[[int], None] | None = None, commit: str | None = None) -> dict:
+    """One training. Writes ``run.json`` and the weights of the best epoch, and continues an interrupted run.
+
+    ``commit`` is the version of the code that this process loaded. Files can change while it trains, so it is read at the start.
+    """
     s, facts = settings, json.loads(json.dumps(settings._asdict()))
     finished, checkpoint = folder / "run.json", folder / "last.pt"
     if finished.exists():
@@ -87,6 +90,7 @@ def run(settings: Settings, training: Part, validation: Part, folder: Path, afte
         if result["settings"] != facts:
             raise ValueError(f"{folder.name} contains a run with other settings")
         return result
+    commit = commit or machine.commit()
     folder.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(s.seed)
     model = models.build(s.model).to(s.device)
@@ -103,6 +107,10 @@ def run(settings: Settings, training: Part, validation: Part, folder: Path, afte
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         epochs = json.loads(state["epochs"])
+        if state["commit"].split(", continued with ")[-1] != commit:
+            commit = f"{state['commit']}, continued with {commit}"
+        else:
+            commit = state["commit"]
     best = max((e["validation"]["macro_f1"] for e in epochs), default=-1.0)
     for epoch in range(len(epochs) + 1, s.epochs + 1):
         started, total = time.perf_counter(), torch.zeros((), device=s.device)
@@ -129,13 +137,13 @@ def run(settings: Settings, training: Part, validation: Part, folder: Path, afte
         if found["macro_f1"] > best:
             best = found["macro_f1"]
             models.save(model, s.model, folder / "best.safetensors", settings=facts, epoch=epoch, validation_macro_f1=best)
-        torch.save({"settings": facts, "model": model.state_dict(), "optimizer": optimizer.state_dict(), "epochs": json.dumps(epochs)}, checkpoint.with_suffix(".tmp"))
+        torch.save({"settings": facts, "model": model.state_dict(), "optimizer": optimizer.state_dict(), "epochs": json.dumps(epochs), "commit": commit}, checkpoint.with_suffix(".tmp"))
         checkpoint.with_suffix(".tmp").replace(checkpoint)
         print(f"{folder.name} epoch {epoch:2}: loss {trained:.4f}, validation macro F1 {found['macro_f1']:.4f}, best {best:.4f}, {epochs[-1]['seconds']:.0f} s", flush=True)
         if after_epoch:
             after_epoch(epoch)
     result = {
-        "settings": facts, "parameters": models.count_parameters(model), "commit": machine.commit(), "environment": machine.environment(),
+        "settings": facts, "parameters": models.count_parameters(model), "commit": commit, "environment": machine.environment(),
         "class_weights": dict(zip(CLASSES, [round(w, 4) for w in weights.tolist()])), "training_wafers": len(maps), "validation_wafers": len(validation.labels),
         "best_epoch": max(epochs, key=lambda e: e["validation"]["macro_f1"])["epoch"], "best_macro_f1": best,
         "seconds": round(sum(e["seconds"] for e in epochs), 1), "epochs": epochs,
@@ -165,7 +173,7 @@ def main() -> None:
     parser.add_argument("--model", choices=list(models.NAMES), help="for final")
     parser.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
     args = parser.parse_args()
-    folder = data_folder()
+    folder, commit = data_folder(), machine.commit()
     if args.what == "search":
         plan = [Settings(name, rate, SEEDS[0], device=args.device) for name in ("cnn", "vit-8") for rate in LEARNING_RATES]
     elif args.model:
@@ -174,7 +182,7 @@ def main() -> None:
         parser.error("final needs --model")
     training, validation = load_part(folder, "train"), load_part(folder, "validation")
     for settings in plan:
-        result = run(settings, training, validation, folder / "runs" / settings.folder)
+        result = run(settings, training, validation, folder / "runs" / settings.folder, commit=commit)
         print(f"{settings.folder}: best validation macro F1 {result['best_macro_f1']:.4f} in epoch {result['best_epoch']}", flush=True)
 
 

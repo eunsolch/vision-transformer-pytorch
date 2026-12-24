@@ -48,6 +48,22 @@ def test_an_interrupted_training_ends_like_an_uninterrupted_one(parts, tmp_path)
     assert without_time[0] == without_time[1] and whole["best_epoch"] == resumed["best_epoch"]
 
 
+def test_a_run_names_the_code_that_it_started_with(parts, tmp_path, monkeypatch):
+    now = iter(["first", "second", "third"])
+    monkeypatch.setattr(train.machine, "commit", lambda: next(now))
+    assert train.run(SETTINGS._replace(epochs=2), *parts, tmp_path / "whole", after_epoch=lambda _: next(now))["commit"] == "first"
+
+
+def test_a_run_continued_with_other_code_names_both(parts, tmp_path):
+    def stop(_):
+        raise KeyboardInterrupt
+
+    for commit in ("a", "a", "b"):
+        with pytest.raises(KeyboardInterrupt):
+            train.run(SETTINGS._replace(epochs=5), *parts, tmp_path, after_epoch=stop, commit=commit)
+    assert train.run(SETTINGS._replace(epochs=5), *parts, tmp_path, commit="b")["commit"] == "a, continued with b"
+
+
 def test_a_folder_with_other_settings_is_refused(parts, tmp_path):
     train.run(SETTINGS._replace(epochs=1), *parts, tmp_path)
     with pytest.raises(ValueError, match="other settings"):
