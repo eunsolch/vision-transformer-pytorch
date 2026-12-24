@@ -1,0 +1,1789 @@
+{
+ "settings": {
+  "model": "cnn",
+  "learning_rate": 0.003,
+  "seed": 1,
+  "epochs": 20,
+  "batch_size": 256,
+  "weight_decay": 0.05,
+  "warmup": 0.05,
+  "largest_gradient": 1.0,
+  "device": "mps"
+ },
+ "parameters": 391209,
+ "commit": "e7f7c3c092ba58cf674cc1886db760da1d8cf69e",
+ "environment": {
+  "system": "Darwin arm64",
+  "python": "3.13.7",
+  "processor": "Apple M2",
+  "model": "Mac14,2",
+  "memory_gb": 8,
+  "performance_cores": 4,
+  "efficiency_cores": 4,
+  "macos": "27.3.1",
+  "packages": {
+   "torch": "2.16.0",
+   "numpy": "2.5.5",
+   "safetensors": "0.8.0",
+   "h5py": "3.16.0"
+  }
+ },
+ "class_weights": {
+  "Center": 1.8628,
+  "Donut": 5.1791,
+  "Edge-Loc": 1.698,
+  "Edge-Ring": 1.2419,
+  "Loc": 2.0397,
+  "Near-full": 10.251,
+  "Random": 4.1727,
+  "Scratch": 3.5469,
+  "none": 0.5457
+ },
+ "training_wafers": 45251,
+ "validation_wafers": 34295,
+ "best_epoch": 18,
+ "best_macro_f1": 0.8616505080730805,
+ "seconds": 983.8,
+ "epochs": [
+  {
+   "epoch": 1,
+   "train_loss": 1.0268864914587523,
+   "validation_loss": 1.230363368988037,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.7080623997667298,
+    "macro_f1": 0.44670688408255305,
+    "weighted_f1": 0.7843967235250586,
+    "balanced_accuracy": 0.5302353382291629,
+    "per_class": {
+     "Center": {
+      "precision": 0.17664739884393063,
+      "recall": 0.889406286379511,
+      "f1": 0.29475308641975306,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.3771186440677966,
+      "recall": 0.8018018018018018,
+      "f1": 0.5129682997118157,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 1.0,
+      "recall": 0.002909796314258002,
+      "f1": 0.005802707930367506,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.994328922495274,
+      "recall": 0.8150826446280992,
+      "f1": 0.8958274198126597,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.036452208970267096,
+      "recall": 0.30180806675938804,
+      "f1": 0.06504796163069546,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 1.0,
+      "recall": 0.4642857142857143,
+      "f1": 0.6341463414634146,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.7619047619047619,
+      "recall": 0.7441860465116279,
+      "f1": 0.7529411764705882,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.012944983818770227,
+      "recall": 0.01680672268907563,
+      "f1": 0.014625228519195612,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9901387032855629,
+      "recall": 0.7358309646929899,
+      "f1": 0.8442497347844878,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 214,
+     "missed_share": 0.0420102080879466,
+     "normal": 29201,
+     "false_alarms": 7714,
+     "false_alarm_share": 0.26416903530701,
+     "missed_by_class": {
+      "Center": 15,
+      "Donut": 0,
+      "Edge-Loc": 97,
+      "Edge-Ring": 33,
+      "Loc": 41,
+      "Near-full": 0,
+      "Random": 1,
+      "Scratch": 27
+     }
+    }
+   },
+   "seconds": 33.9
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.5817259649648626,
+   "validation_loss": 0.4620402157306671,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9405452689896486,
+    "macro_f1": 0.6431463702988318,
+    "weighted_f1": 0.938848035520802,
+    "balanced_accuracy": 0.6914130930791524,
+    "per_class": {
+     "Center": {
+      "precision": 0.8402597402597403,
+      "recall": 0.7532013969732246,
+      "f1": 0.7943523634131368,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.7528089887640449,
+      "recall": 0.6036036036036037,
+      "f1": 0.67,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.5618166526492852,
+      "recall": 0.6479146459747818,
+      "f1": 0.6018018018018018,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 1.0,
+      "recall": 0.7763429752066116,
+      "f1": 0.8740913056120966,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.8063063063063063,
+      "recall": 0.24895688456189152,
+      "f1": 0.3804463336875664,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.42857142857142855,
+      "recall": 0.9642857142857143,
+      "f1": 0.5934065934065934,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.5326797385620915,
+      "recall": 0.9476744186046512,
+      "f1": 0.6820083682008368,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.16507177033492823,
+      "recall": 0.28991596638655465,
+      "f1": 0.21036585365853663,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9730284176895914,
+      "recall": 0.9908222321153385,
+      "f1": 0.9818447129089182,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 802,
+     "missed_share": 0.1574401256380055,
+     "normal": 29201,
+     "false_alarms": 268,
+     "false_alarm_share": 0.009177767884661485,
+     "missed_by_class": {
+      "Center": 126,
+      "Donut": 1,
+      "Edge-Loc": 259,
+      "Edge-Ring": 60,
+      "Loc": 206,
+      "Near-full": 0,
+      "Random": 0,
+      "Scratch": 150
+     }
+    }
+   },
+   "seconds": 32.7
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.48460578737210225,
+   "validation_loss": 0.4091370701789856,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.93200174952617,
+    "macro_f1": 0.6597852634574655,
+    "weighted_f1": 0.9410237023528198,
+    "balanced_accuracy": 0.763049175571288,
+    "per_class": {
+     "Center": {
+      "precision": 0.7684331797235023,
+      "recall": 0.7764842840512224,
+      "f1": 0.7724377533294731,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.8382352941176471,
+      "recall": 0.5135135135135135,
+      "f1": 0.6368715083798883,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.7477777777777778,
+      "recall": 0.6527643064985451,
+      "f1": 0.6970481615743138,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9961046188091264,
+      "recall": 0.9245867768595041,
+      "f1": 0.9590141976962229,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.4494494494494494,
+      "recall": 0.6244784422809457,
+      "f1": 0.5227008149010477,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.4153846153846154,
+      "recall": 0.9642857142857143,
+      "f1": 0.5806451612903226,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.4075,
+      "recall": 0.9476744186046512,
+      "f1": 0.5699300699300699,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.14580801944106925,
+      "recall": 0.5042016806722689,
+      "f1": 0.22620169651272382,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9873832599118942,
+      "recall": 0.9594534433752269,
+      "f1": 0.9732180075031261,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 358,
+     "missed_share": 0.07027875932469572,
+     "normal": 29201,
+     "false_alarms": 1184,
+     "false_alarm_share": 0.04054655662477313,
+     "missed_by_class": {
+      "Center": 36,
+      "Donut": 0,
+      "Edge-Loc": 140,
+      "Edge-Ring": 33,
+      "Loc": 78,
+      "Near-full": 0,
+      "Random": 0,
+      "Scratch": 71
+     }
+    }
+   },
+   "seconds": 38.7
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.4038613701216548,
+   "validation_loss": 0.6737964153289795,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.7096952908587257,
+    "macro_f1": 0.6826611172839006,
+    "weighted_f1": 0.8108623124744899,
+    "balanced_accuracy": 0.8040099291024823,
+    "per_class": {
+     "Center": {
+      "precision": 0.7939590075512406,
+      "recall": 0.8568102444703143,
+      "f1": 0.8241881298992161,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.42,
+      "recall": 0.9459459459459459,
+      "f1": 0.5817174515235457,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.8548621190130624,
+      "recall": 0.5712900096993211,
+      "f1": 0.6848837209302326,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9694576092680358,
+      "recall": 0.9509297520661157,
+      "f1": 0.9601043024771838,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.5501672240802675,
+      "recall": 0.4575799721835883,
+      "f1": 0.49962034927866367,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.9655172413793104,
+      "recall": 1.0,
+      "f1": 0.9824561403508771,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.6811594202898551,
+      "recall": 0.8197674418604651,
+      "f1": 0.7440633245382585,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.024053500161794843,
+      "recall": 0.9369747899159664,
+      "f1": 0.046902934062467136,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9961811505507956,
+      "recall": 0.6967912057806239,
+      "f1": 0.8200137024946599,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 78,
+     "missed_share": 0.015312131919905771,
+     "normal": 29201,
+     "false_alarms": 8854,
+     "false_alarm_share": 0.303208794219376,
+     "missed_by_class": {
+      "Center": 12,
+      "Donut": 0,
+      "Edge-Loc": 33,
+      "Edge-Ring": 13,
+      "Loc": 11,
+      "Near-full": 0,
+      "Random": 0,
+      "Scratch": 9
+     }
+    }
+   },
+   "seconds": 42.5
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.35569379682216967,
+   "validation_loss": 0.6952483057975769,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.7850415512465374,
+    "macro_f1": 0.6482948230053479,
+    "weighted_f1": 0.8502296781011874,
+    "balanced_accuracy": 0.7891822374650292,
+    "per_class": {
+     "Center": {
+      "precision": 0.9981203007518797,
+      "recall": 0.6181606519208381,
+      "f1": 0.7634795111430626,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.4948453608247423,
+      "recall": 0.8648648648648649,
+      "f1": 0.6295081967213115,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.2904489304007231,
+      "recall": 0.9350145489815713,
+      "f1": 0.4432183908045977,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9912948857453754,
+      "recall": 0.9411157024793388,
+      "f1": 0.9655537890832009,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.7352941176470589,
+      "recall": 0.24339360222531292,
+      "f1": 0.3657262277951933,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.8484848484848485,
+      "recall": 1.0,
+      "f1": 0.9180327868852458,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.770949720670391,
+      "recall": 0.8023255813953488,
+      "f1": 0.7863247863247863,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.04401622718052738,
+      "recall": 0.9117647058823529,
+      "f1": 0.08397832817337461,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9965265717262939,
+      "recall": 0.7860004794356358,
+      "f1": 0.8788313901173587,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 80,
+     "missed_share": 0.015704750687082842,
+     "normal": 29201,
+     "false_alarms": 6249,
+     "false_alarm_share": 0.21399952056436422,
+     "missed_by_class": {
+      "Center": 38,
+      "Donut": 0,
+      "Edge-Loc": 15,
+      "Edge-Ring": 3,
+      "Loc": 20,
+      "Near-full": 0,
+      "Random": 0,
+      "Scratch": 4
+     }
+    }
+   },
+   "seconds": 55.6
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.32950771719823874,
+   "validation_loss": 0.46573248505592346,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.8953491762647616,
+    "macro_f1": 0.6744585116447817,
+    "weighted_f1": 0.9148193139647358,
+    "balanced_accuracy": 0.7432258891069607,
+    "per_class": {
+     "Center": {
+      "precision": 0.8195488721804511,
+      "recall": 0.8882421420256111,
+      "f1": 0.8525139664804469,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.9253731343283582,
+      "recall": 0.5585585585585585,
+      "f1": 0.696629213483146,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.23600911623195744,
+      "recall": 0.903976721629486,
+      "f1": 0.37429718875502005,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9803296119085593,
+      "recall": 0.9524793388429752,
+      "f1": 0.9662038249934504,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.7613636363636364,
+      "recall": 0.18636995827538247,
+      "f1": 0.29944134078212287,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.34146341463414637,
+      "recall": 1.0,
+      "f1": 0.5090909090909091,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.946969696969697,
+      "recall": 0.7267441860465116,
+      "f1": 0.8223684210526315,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.642512077294686,
+      "recall": 0.5588235294117647,
+      "f1": 0.597752808988764,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9931149981391887,
+      "recall": 0.9138385671723571,
+      "f1": 0.9518289311765441,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 185,
+     "missed_share": 0.03631723596387907,
+     "normal": 29201,
+     "false_alarms": 2516,
+     "false_alarm_share": 0.0861614328276429,
+     "missed_by_class": {
+      "Center": 40,
+      "Donut": 0,
+      "Edge-Loc": 29,
+      "Edge-Ring": 13,
+      "Loc": 69,
+      "Near-full": 0,
+      "Random": 4,
+      "Scratch": 30
+     }
+    }
+   },
+   "seconds": 74.4
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.30769967013850524,
+   "validation_loss": 0.3307916820049286,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9574573552996064,
+    "macro_f1": 0.7555994112589284,
+    "weighted_f1": 0.9559541042457975,
+    "balanced_accuracy": 0.773106475293731,
+    "per_class": {
+     "Center": {
+      "precision": 0.9161205766710354,
+      "recall": 0.8137369033760187,
+      "f1": 0.8618988902589396,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.3125,
+      "recall": 0.990990990990991,
+      "f1": 0.4751619870410367,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.9503386004514672,
+      "recall": 0.40834141610087293,
+      "f1": 0.57123473541384,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9784437434279706,
+      "recall": 0.9612603305785123,
+      "f1": 0.9697759249609171,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.5368421052631579,
+      "recall": 0.6383866481223922,
+      "f1": 0.5832274459974587,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.96,
+      "recall": 0.8571428571428571,
+      "f1": 0.9056603773584904,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.8913043478260869,
+      "recall": 0.7151162790697675,
+      "f1": 0.7935483870967742,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.75,
+      "recall": 0.5798319327731093,
+      "f1": 0.6540284360189573,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9786724260115411,
+      "recall": 0.9931509194890586,
+      "f1": 0.9858585171839414,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 632,
+     "missed_share": 0.12406753042795446,
+     "normal": 29201,
+     "false_alarms": 200,
+     "false_alarm_share": 0.006849080510941406,
+     "missed_by_class": {
+      "Center": 72,
+      "Donut": 0,
+      "Edge-Loc": 310,
+      "Edge-Ring": 58,
+      "Loc": 123,
+      "Near-full": 0,
+      "Random": 6,
+      "Scratch": 63
+     }
+    }
+   },
+   "seconds": 71.1
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.2903798914664869,
+   "validation_loss": 0.4293328821659088,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.894416095640764,
+    "macro_f1": 0.6563460975338251,
+    "weighted_f1": 0.915682164060176,
+    "balanced_accuracy": 0.8301220579265497,
+    "per_class": {
+     "Center": {
+      "precision": 0.6657940663176265,
+      "recall": 0.8882421420256111,
+      "f1": 0.7610972568578553,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.35294117647058826,
+      "recall": 0.972972972972973,
+      "f1": 0.5179856115107914,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.5687121866897148,
+      "recall": 0.6382153249272551,
+      "f1": 0.6014625228519195,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9929270946681176,
+      "recall": 0.9426652892561983,
+      "f1": 0.9671436142024378,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.28798185941043086,
+      "recall": 0.7065368567454798,
+      "f1": 0.4091824405960532,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571428571428571,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.4340659340659341,
+      "recall": 0.9186046511627907,
+      "f1": 0.5895522388059701,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.153184165232358,
+      "recall": 0.7478991596638656,
+      "f1": 0.2542857142857143,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9969099747522328,
+      "recall": 0.9059621245847745,
+      "f1": 0.9492626215508271,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 82,
+     "missed_share": 0.016097369454259915,
+     "normal": 29201,
+     "false_alarms": 2746,
+     "false_alarm_share": 0.0940378754152255,
+     "missed_by_class": {
+      "Center": 13,
+      "Donut": 0,
+      "Edge-Loc": 31,
+      "Edge-Ring": 7,
+      "Loc": 20,
+      "Near-full": 0,
+      "Random": 0,
+      "Scratch": 11
+     }
+    }
+   },
+   "seconds": 60.2
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.27182464286010255,
+   "validation_loss": 0.2272038757801056,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9629975215045925,
+    "macro_f1": 0.8190605134117811,
+    "weighted_f1": 0.9631368370801843,
+    "balanced_accuracy": 0.850986769401845,
+    "per_class": {
+     "Center": {
+      "precision": 0.7521367521367521,
+      "recall": 0.9220023282887078,
+      "f1": 0.8284518828451883,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.5520833333333334,
+      "recall": 0.954954954954955,
+      "f1": 0.6996699669966996,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.7579042457091237,
+      "recall": 0.8137730358874878,
+      "f1": 0.784845650140318,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9323600973236009,
+      "recall": 0.9896694214876033,
+      "f1": 0.9601603608118265,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.6811594202898551,
+      "recall": 0.588317107093185,
+      "f1": 0.6313432835820896,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.875,
+      "recall": 1.0,
+      "f1": 0.9333333333333333,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.8448275862068966,
+      "recall": 0.8546511627906976,
+      "f1": 0.8497109826589595,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.9428571428571428,
+      "recall": 0.5546218487394958,
+      "f1": 0.6984126984126984,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.99038760762076,
+      "recall": 0.9808910653744735,
+      "f1": 0.9856164619249166,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 278,
+     "missed_share": 0.05457400863761288,
+     "normal": 29201,
+     "false_alarms": 558,
+     "false_alarm_share": 0.019108934625526524,
+     "missed_by_class": {
+      "Center": 32,
+      "Donut": 0,
+      "Edge-Loc": 85,
+      "Edge-Ring": 8,
+      "Loc": 91,
+      "Near-full": 0,
+      "Random": 2,
+      "Scratch": 60
+     }
+    }
+   },
+   "seconds": 61.0
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.25887698355423083,
+   "validation_loss": 0.24094219505786896,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9529669047966176,
+    "macro_f1": 0.7879503755597591,
+    "weighted_f1": 0.9580605559031389,
+    "balanced_accuracy": 0.8507760371117457,
+    "per_class": {
+     "Center": {
+      "precision": 0.9098873591989988,
+      "recall": 0.8463329452852154,
+      "f1": 0.8769601930036188,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.6549295774647887,
+      "recall": 0.8378378378378378,
+      "f1": 0.7351778656126482,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.7382053654024052,
+      "recall": 0.7740058195926285,
+      "f1": 0.7556818181818182,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9983579638752053,
+      "recall": 0.9421487603305785,
+      "f1": 0.9694392771724687,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.4001322751322751,
+      "recall": 0.8414464534075105,
+      "f1": 0.5423576871358136,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.5,
+      "recall": 0.9642857142857143,
+      "f1": 0.6585365853658536,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.8108108108108109,
+      "recall": 0.872093023255814,
+      "f1": 0.8403361344537815,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.9177215189873418,
+      "recall": 0.6092436974789915,
+      "f1": 0.7323232323232323,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9921505414023899,
+      "recall": 0.9695900825314202,
+      "f1": 0.9807405867885967,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 224,
+     "missed_share": 0.04397330192383196,
+     "normal": 29201,
+     "false_alarms": 888,
+     "false_alarm_share": 0.030409917468579843,
+     "missed_by_class": {
+      "Center": 37,
+      "Donut": 0,
+      "Edge-Loc": 81,
+      "Edge-Ring": 29,
+      "Loc": 47,
+      "Near-full": 0,
+      "Random": 0,
+      "Scratch": 30
+     }
+    }
+   },
+   "seconds": 62.9
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.23707042558451746,
+   "validation_loss": 0.21844618022441864,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9579530543811051,
+    "macro_f1": 0.8131523995182108,
+    "weighted_f1": 0.959889547276738,
+    "balanced_accuracy": 0.8784494316788577,
+    "per_class": {
+     "Center": {
+      "precision": 0.8623751387347391,
+      "recall": 0.9045401629802096,
+      "f1": 0.8829545454545455,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.7153284671532847,
+      "recall": 0.8828828828828829,
+      "f1": 0.7903225806451613,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.5901218729955099,
+      "recall": 0.8923375363724539,
+      "f1": 0.7104247104247103,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9593984962406015,
+      "recall": 0.9886363636363636,
+      "f1": 0.9737980157720683,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.8096234309623431,
+      "recall": 0.5382475660639777,
+      "f1": 0.6466165413533834,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.9310344827586207,
+      "recall": 0.9642857142857143,
+      "f1": 0.9473684210526316,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.5627118644067797,
+      "recall": 0.9651162790697675,
+      "f1": 0.7109207708779444,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.5828220858895705,
+      "recall": 0.7983193277310925,
+      "f1": 0.6737588652482269,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9929658792650918,
+      "recall": 0.9716790520872572,
+      "f1": 0.9822071448352256,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 201,
+     "missed_share": 0.039458186101295645,
+     "normal": 29201,
+     "false_alarms": 827,
+     "false_alarm_share": 0.028320947912742714,
+     "missed_by_class": {
+      "Center": 39,
+      "Donut": 0,
+      "Edge-Loc": 40,
+      "Edge-Ring": 7,
+      "Loc": 87,
+      "Near-full": 0,
+      "Random": 0,
+      "Scratch": 28
+     }
+    }
+   },
+   "seconds": 67.5
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.22498676220553138,
+   "validation_loss": 0.22584646940231323,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9490887884531273,
+    "macro_f1": 0.8239353855146421,
+    "weighted_f1": 0.9542767779430873,
+    "balanced_accuracy": 0.897077842362437,
+    "per_class": {
+     "Center": {
+      "precision": 0.8077709611451943,
+      "recall": 0.919674039580908,
+      "f1": 0.8600979858464889,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.6710526315789473,
+      "recall": 0.918918918918919,
+      "f1": 0.7756653992395438,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.6629464285714286,
+      "recall": 0.8642095053346266,
+      "f1": 0.7503157894736843,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9768637532133676,
+      "recall": 0.981404958677686,
+      "f1": 0.9791290904406081,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.44494047619047616,
+      "recall": 0.8317107093184979,
+      "f1": 0.579738245273873,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.9642857142857143,
+      "recall": 0.9642857142857143,
+      "f1": 0.9642857142857143,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.8043478260869565,
+      "recall": 0.8604651162790697,
+      "f1": 0.8314606741573034,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.6357388316151202,
+      "recall": 0.7773109243697479,
+      "f1": 0.6994328922495274,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9956830425630597,
+      "recall": 0.9557206944967638,
+      "f1": 0.9752926786650359,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 121,
+     "missed_share": 0.0237534354142128,
+     "normal": 29201,
+     "false_alarms": 1293,
+     "false_alarm_share": 0.044279305503236194,
+     "missed_by_class": {
+      "Center": 24,
+      "Donut": 0,
+      "Edge-Loc": 43,
+      "Edge-Ring": 10,
+      "Loc": 28,
+      "Near-full": 0,
+      "Random": 0,
+      "Scratch": 16
+     }
+    }
+   },
+   "seconds": 62.8
+  },
+  {
+   "epoch": 13,
+   "train_loss": 0.2212156093580805,
+   "validation_loss": 0.2455199807882309,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9417116197696457,
+    "macro_f1": 0.7898749030247196,
+    "weighted_f1": 0.9486806641640548,
+    "balanced_accuracy": 0.9015821602201252,
+    "per_class": {
+     "Center": {
+      "precision": 0.7560296846011132,
+      "recall": 0.9487776484284052,
+      "f1": 0.8415074858027878,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.7021276595744681,
+      "recall": 0.8918918918918919,
+      "f1": 0.7857142857142857,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.6335403726708074,
+      "recall": 0.8903976721629486,
+      "f1": 0.7403225806451612,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9920339883165162,
+      "recall": 0.9648760330578512,
+      "f1": 0.9782665619272062,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.48789237668161434,
+      "recall": 0.7566063977746871,
+      "f1": 0.5932388222464557,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.9,
+      "recall": 0.9642857142857143,
+      "f1": 0.9310344827586207,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.7110091743119266,
+      "recall": 0.9011627906976745,
+      "f1": 0.7948717948717948,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.3273905996758509,
+      "recall": 0.8487394957983193,
+      "f1": 0.4725146198830409,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9965422849733467,
+      "recall": 0.9475017978836341,
+      "f1": 0.9714034933731239,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 96,
+     "missed_share": 0.01884570082449941,
+     "normal": 29201,
+     "false_alarms": 1533,
+     "false_alarm_share": 0.052498202116365876,
+     "missed_by_class": {
+      "Center": 15,
+      "Donut": 0,
+      "Edge-Loc": 36,
+      "Edge-Ring": 9,
+      "Loc": 26,
+      "Near-full": 0,
+      "Random": 0,
+      "Scratch": 10
+     }
+    }
+   },
+   "seconds": 59.2
+  },
+  {
+   "epoch": 14,
+   "train_loss": 0.20252312707868333,
+   "validation_loss": 0.2010229527950287,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.958419594693104,
+    "macro_f1": 0.8220067241254787,
+    "weighted_f1": 0.9612350652623676,
+    "balanced_accuracy": 0.9025234031579227,
+    "per_class": {
+     "Center": {
+      "precision": 0.847872340425532,
+      "recall": 0.9278230500582072,
+      "f1": 0.886047804335742,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.6462585034013606,
+      "recall": 0.8558558558558559,
+      "f1": 0.7364341085271318,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.6836363636363636,
+      "recall": 0.9117361784675073,
+      "f1": 0.7813798836242726,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9651691065118627,
+      "recall": 0.987603305785124,
+      "f1": 0.976257339800868,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.5931818181818181,
+      "recall": 0.7260083449235049,
+      "f1": 0.652908067542214,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.8484848484848485,
+      "recall": 1.0,
+      "f1": 0.9180327868852458,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.7536231884057971,
+      "recall": 0.9069767441860465,
+      "f1": 0.8232189973614775,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.5208333333333334,
+      "recall": 0.8403361344537815,
+      "f1": 0.6430868167202572,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9954494144207704,
+      "recall": 0.9663710146912777,
+      "f1": 0.9806947123320997,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 129,
+     "missed_share": 0.025323910482921083,
+     "normal": 29201,
+     "false_alarms": 982,
+     "false_alarm_share": 0.033628985308722305,
+     "missed_by_class": {
+      "Center": 30,
+      "Donut": 0,
+      "Edge-Loc": 33,
+      "Edge-Ring": 9,
+      "Loc": 40,
+      "Near-full": 0,
+      "Random": 0,
+      "Scratch": 17
+     }
+    }
+   },
+   "seconds": 40.8
+  },
+  {
+   "epoch": 15,
+   "train_loss": 0.19664875327340833,
+   "validation_loss": 0.1794998049736023,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.964805365213588,
+    "macro_f1": 0.8446137608971279,
+    "weighted_f1": 0.9666221131317805,
+    "balanced_accuracy": 0.9047367261030987,
+    "per_class": {
+     "Center": {
+      "precision": 0.8616071428571429,
+      "recall": 0.8987194412107101,
+      "f1": 0.8797720797720798,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.7062937062937062,
+      "recall": 0.9099099099099099,
+      "f1": 0.795275590551181,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.7277734067663257,
+      "recall": 0.8971871968962173,
+      "f1": 0.8036490008688097,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9879328436516265,
+      "recall": 0.9726239669421488,
+      "f1": 0.9802186361270173,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.6735751295336787,
+      "recall": 0.7232267037552156,
+      "f1": 0.6975184439973172,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.9642857142857143,
+      "recall": 0.9642857142857143,
+      "f1": 0.9642857142857143,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.7632850241545893,
+      "recall": 0.9186046511627907,
+      "f1": 0.8337730870712401,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.5303030303030303,
+      "recall": 0.8823529411764706,
+      "f1": 0.6624605678233438,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9935834844469242,
+      "recall": 0.9757200095887127,
+      "f1": 0.9845707275774488,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 184,
+     "missed_share": 0.036120926580290535,
+     "normal": 29201,
+     "false_alarms": 709,
+     "false_alarm_share": 0.024279990411287283,
+     "missed_by_class": {
+      "Center": 33,
+      "Donut": 0,
+      "Edge-Loc": 61,
+      "Edge-Ring": 20,
+      "Loc": 53,
+      "Near-full": 0,
+      "Random": 0,
+      "Scratch": 17
+     }
+    }
+   },
+   "seconds": 40.5
+  },
+  {
+   "epoch": 16,
+   "train_loss": 0.1877931996668582,
+   "validation_loss": 0.1816232055425644,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9659425572240852,
+    "macro_f1": 0.8595057088765556,
+    "weighted_f1": 0.9678539244258622,
+    "balanced_accuracy": 0.8988524435177828,
+    "per_class": {
+     "Center": {
+      "precision": 0.8661588683351469,
+      "recall": 0.9266589057043073,
+      "f1": 0.8953880764904387,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.7804878048780488,
+      "recall": 0.8648648648648649,
+      "f1": 0.8205128205128206,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.7391659852820932,
+      "recall": 0.8768186226964112,
+      "f1": 0.8021295474711624,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9844155844155844,
+      "recall": 0.9788223140495868,
+      "f1": 0.9816109816109816,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.5989637305699482,
+      "recall": 0.803894297635605,
+      "f1": 0.6864608076009503,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 1.0,
+      "recall": 0.9642857142857143,
+      "f1": 0.9818181818181818,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.8172043010752689,
+      "recall": 0.8837209302325582,
+      "f1": 0.8491620111731845,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.6666666666666666,
+      "recall": 0.8151260504201681,
+      "f1": 0.7334593572778827,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9947269171672021,
+      "recall": 0.9754802917708297,
+      "f1": 0.985009595933399,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 151,
+     "missed_share": 0.029642716921868865,
+     "normal": 29201,
+     "false_alarms": 716,
+     "false_alarm_share": 0.024519708229170233,
+     "missed_by_class": {
+      "Center": 26,
+      "Donut": 0,
+      "Edge-Loc": 54,
+      "Edge-Ring": 14,
+      "Loc": 43,
+      "Near-full": 0,
+      "Random": 1,
+      "Scratch": 13
+     }
+    }
+   },
+   "seconds": 39.9
+  },
+  {
+   "epoch": 17,
+   "train_loss": 0.17910765050427063,
+   "validation_loss": 0.17306740581989288,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9682461000145793,
+    "macro_f1": 0.8566874328579454,
+    "weighted_f1": 0.96955429317206,
+    "balanced_accuracy": 0.9010734420300152,
+    "per_class": {
+     "Center": {
+      "precision": 0.8677595628415301,
+      "recall": 0.9243306169965075,
+      "f1": 0.895152198421646,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.8114754098360656,
+      "recall": 0.8918918918918919,
+      "f1": 0.849785407725322,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.7457763475462591,
+      "recall": 0.8991270611057226,
+      "f1": 0.8153034300791556,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9759713701431493,
+      "recall": 0.9860537190082644,
+      "f1": 0.9809866392600205,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.750375939849624,
+      "recall": 0.694019471488178,
+      "f1": 0.7210982658959536,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.9642857142857143,
+      "recall": 0.9642857142857143,
+      "f1": 0.9642857142857143,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.8157894736842105,
+      "recall": 0.9011627906976745,
+      "f1": 0.856353591160221,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.5073529411764706,
+      "recall": 0.8697478991596639,
+      "f1": 0.6408668730650154,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.993777808676307,
+      "recall": 0.9790418136365193,
+      "f1": 0.98635477582846,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 179,
+     "missed_share": 0.03513937966234786,
+     "normal": 29201,
+     "false_alarms": 612,
+     "false_alarm_share": 0.020958186363480704,
+     "missed_by_class": {
+      "Center": 30,
+      "Donut": 0,
+      "Edge-Loc": 58,
+      "Edge-Ring": 10,
+      "Loc": 66,
+      "Near-full": 0,
+      "Random": 1,
+      "Scratch": 14
+     }
+    }
+   },
+   "seconds": 39.7
+  },
+  {
+   "epoch": 18,
+   "train_loss": 0.176226380010939,
+   "validation_loss": 0.16583700478076935,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9694707683335764,
+    "macro_f1": 0.8616505080730805,
+    "weighted_f1": 0.9705448747608899,
+    "balanced_accuracy": 0.9032942508703715,
+    "per_class": {
+     "Center": {
+      "precision": 0.8415015641293013,
+      "recall": 0.9394644935972061,
+      "f1": 0.8877887788778878,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.7575757575757576,
+      "recall": 0.9009009009009009,
+      "f1": 0.823045267489712,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.7866435385949696,
+      "recall": 0.8797284190106692,
+      "f1": 0.8305860805860805,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9819680577022154,
+      "recall": 0.984504132231405,
+      "f1": 0.9832344596337375,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.6860759493670886,
+      "recall": 0.7538247566063978,
+      "f1": 0.7183565275016566,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.9642857142857143,
+      "recall": 0.9642857142857143,
+      "f1": 0.9642857142857143,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.7857142857142857,
+      "recall": 0.8953488372093024,
+      "f1": 0.8369565217391304,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.6407766990291263,
+      "recall": 0.8319327731092437,
+      "f1": 0.7239488117001829,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9937471775454199,
+      "recall": 0.979658230882504,
+      "f1": 0.9866524108436228,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 180,
+     "missed_share": 0.0353356890459364,
+     "normal": 29201,
+     "false_alarms": 594,
+     "false_alarm_share": 0.020341769117495977,
+     "missed_by_class": {
+      "Center": 28,
+      "Donut": 0,
+      "Edge-Loc": 60,
+      "Edge-Ring": 15,
+      "Loc": 55,
+      "Near-full": 0,
+      "Random": 1,
+      "Scratch": 21
+     }
+    }
+   },
+   "seconds": 36.1
+  },
+  {
+   "epoch": 19,
+   "train_loss": 0.17084261820526064,
+   "validation_loss": 0.1678888499736786,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9680711473975798,
+    "macro_f1": 0.857039041072126,
+    "weighted_f1": 0.9694424423743205,
+    "balanced_accuracy": 0.9030263618573594,
+    "per_class": {
+     "Center": {
+      "precision": 0.8517722878625135,
+      "recall": 0.9231664726426076,
+      "f1": 0.8860335195530726,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.7557251908396947,
+      "recall": 0.8918918918918919,
+      "f1": 0.8181818181818182,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.7726120033812341,
+      "recall": 0.8865179437439379,
+      "f1": 0.8256549232158988,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9799691833590138,
+      "recall": 0.9855371900826446,
+      "f1": 0.9827453000257533,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.6733167082294265,
+      "recall": 0.7510431154381085,
+      "f1": 0.7100591715976332,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.9642857142857143,
+      "recall": 0.9642857142857143,
+      "f1": 0.9642857142857143,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.8138297872340425,
+      "recall": 0.8895348837209303,
+      "f1": 0.8500000000000001,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.5779036827195467,
+      "recall": 0.8571428571428571,
+      "f1": 0.6903553299492385,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9940832521230684,
+      "recall": 0.9781171877675422,
+      "f1": 0.9860355928400049,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 170,
+     "missed_share": 0.03337259521005104,
+     "normal": 29201,
+     "false_alarms": 639,
+     "false_alarm_share": 0.021882812232457794,
+     "missed_by_class": {
+      "Center": 30,
+      "Donut": 0,
+      "Edge-Loc": 54,
+      "Edge-Ring": 14,
+      "Loc": 54,
+      "Near-full": 0,
+      "Random": 1,
+      "Scratch": 17
+     }
+    }
+   },
+   "seconds": 31.0
+  },
+  {
+   "epoch": 20,
+   "train_loss": 0.16875278826711013,
+   "validation_loss": 0.16727831959724426,
+   "validation": {
+    "wafers": 34295,
+    "accuracy": 0.9682461000145793,
+    "macro_f1": 0.8611002773947418,
+    "weighted_f1": 0.9696358960412825,
+    "balanced_accuracy": 0.9076640290098226,
+    "per_class": {
+     "Center": {
+      "precision": 0.8501070663811563,
+      "recall": 0.9243306169965075,
+      "f1": 0.8856664807585053,
+      "wafers": 859
+     },
+     "Donut": {
+      "precision": 0.7611940298507462,
+      "recall": 0.918918918918919,
+      "f1": 0.8326530612244898,
+      "wafers": 111
+     },
+     "Edge-Loc": {
+      "precision": 0.7701342281879194,
+      "recall": 0.8903976721629486,
+      "f1": 0.8259109311740891,
+      "wafers": 1031
+     },
+     "Edge-Ring": {
+      "precision": 0.9864935064935065,
+      "recall": 0.9808884297520661,
+      "f1": 0.9836829836829838,
+      "wafers": 1936
+     },
+     "Loc": {
+      "precision": 0.6650485436893204,
+      "recall": 0.7621696801112656,
+      "f1": 0.710304601425794,
+      "wafers": 719
+     },
+     "Near-full": {
+      "precision": 0.9642857142857143,
+      "recall": 0.9642857142857143,
+      "f1": 0.9642857142857143,
+      "wafers": 28
+     },
+     "Random": {
+      "precision": 0.8157894736842105,
+      "recall": 0.9011627906976745,
+      "f1": 0.856353591160221,
+      "wafers": 172
+     },
+     "Scratch": {
+      "precision": 0.6029850746268657,
+      "recall": 0.8487394957983193,
+      "f1": 0.705061082024433,
+      "wafers": 238
+     },
+     "none": {
+      "precision": 0.9940138516688128,
+      "recall": 0.9780829423649875,
+      "f1": 0.9859840508164464,
+      "wafers": 29201
+     }
+    },
+    "normal_or_defective": {
+     "defective": 5094,
+     "missed": 172,
+     "missed_share": 0.03376521397722811,
+     "normal": 29201,
+     "false_alarms": 640,
+     "false_alarm_share": 0.0219170576350125,
+     "missed_by_class": {
+      "Center": 29,
+      "Donut": 0,
+      "Edge-Loc": 54,
+      "Edge-Ring": 17,
+      "Loc": 52,
+      "Near-full": 0,
+      "Random": 1,
+      "Scratch": 19
+     }
+    }
+   },
+   "seconds": 33.3
+  }
+ ]
+}
