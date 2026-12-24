@@ -53,6 +53,18 @@
     ],
     "labeled_wafers_larger_than_the_image": 3481
   },
+  "test_wafers_with_a_map_size_from_training": 0.9962,
+  "median_share_of_defective_dies": {
+    "Center": 0.2505,
+    "Donut": 0.2576,
+    "Edge-Loc": 0.1557,
+    "Edge-Ring": 0.1403,
+    "Loc": 0.1425,
+    "Near-full": 0.8779,
+    "Random": 0.4768,
+    "Scratch": 0.0917,
+    "none": 0.0983
+  },
   "wafers_without_a_defective_die": {
     "all": 58328,
     "labeled": 1
@@ -103,39 +115,48 @@
   "lost_by_resizing": {
     "Center": {
       "wafers_larger_than_the_image": 0.0321,
-      "defective_dies_lost": 0.0279
+      "defective_dies_lost": 0.0279,
+      "defective_dies_lost_by_larger_wafers": 0.4838
     },
     "Donut": {
       "wafers_larger_than_the_image": 0.0613,
-      "defective_dies_lost": 0.0323
+      "defective_dies_lost": 0.0323,
+      "defective_dies_lost_by_larger_wafers": 0.1601
     },
     "Edge-Loc": {
       "wafers_larger_than_the_image": 0.0382,
-      "defective_dies_lost": 0.0377
+      "defective_dies_lost": 0.0377,
+      "defective_dies_lost_by_larger_wafers": 0.3882
     },
     "Edge-Ring": {
       "wafers_larger_than_the_image": 0.1459,
-      "defective_dies_lost": 0.1431
+      "defective_dies_lost": 0.1431,
+      "defective_dies_lost_by_larger_wafers": 0.5561
     },
     "Loc": {
       "wafers_larger_than_the_image": 0.0687,
-      "defective_dies_lost": 0.0501
+      "defective_dies_lost": 0.0501,
+      "defective_dies_lost_by_larger_wafers": 0.4686
     },
     "Near-full": {
       "wafers_larger_than_the_image": 0.0067,
-      "defective_dies_lost": 0.0081
+      "defective_dies_lost": 0.0081,
+      "defective_dies_lost_by_larger_wafers": 0.2707
     },
     "Random": {
       "wafers_larger_than_the_image": 0.0231,
-      "defective_dies_lost": 0.0501
+      "defective_dies_lost": 0.0501,
+      "defective_dies_lost_by_larger_wafers": 0.5542
     },
     "Scratch": {
       "wafers_larger_than_the_image": 0.1551,
-      "defective_dies_lost": 0.1437
+      "defective_dies_lost": 0.1437,
+      "defective_dies_lost_by_larger_wafers": 0.5175
     },
     "none": {
       "wafers_larger_than_the_image": 0.0085,
-      "defective_dies_lost": 0.0061
+      "defective_dies_lost": 0.0061,
+      "defective_dies_lost_by_larger_wafers": 0.3516
     }
   },
   "parts": {

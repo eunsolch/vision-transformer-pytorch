@@ -11,10 +11,11 @@ from wafer_vit.preprocess import to_square_image
 
 
 def write_project(folder, wafers):
-    """``wafers``: (map, class, lot, wafer number, part)."""
+    """``wafers``: (map, class, lot, wafer number, part). The authors' group is made up from the wafer number."""
     maps, labels, lots, numbers, parts = zip(*wafers)
+    groups = ["" if n < 0 else "Test" if number > 1 else "Training" for n, number in zip(labels, numbers)]
     np.save(folder / "maps.npy", np.stack([to_square_image(m, 64) for m in maps]))
-    np.savez(folder / "wafers.npz", label=np.array(labels, np.int8), lot=np.array(lots, "U10"), wafer=np.array(numbers, np.int16), part=np.array(parts, np.int8),
+    np.savez(folder / "wafers.npz", label=np.array(labels, np.int8), lot=np.array(lots, "U10"), wafer=np.array(numbers, np.int16), part=np.array(parts, np.int8), original_part=np.array(groups),
              height=np.array([m.shape[0] for m in maps], np.int16), width=np.array([m.shape[1] for m in maps], np.int16))
 
 
@@ -94,4 +95,4 @@ def test_the_published_list_of_lots_is_complete(tmp_path):
                              (m, NONE, "lot3", 1, split.TRAIN_UNUSED), (m, -1, "lot4", 1, split.UNUSED)])
     (tmp_path / "dataset.json").write_text("{}")
     prepare.publish(tmp_path, tmp_path / "out")
-    assert (tmp_path / "out/lots.csv").read_text().splitlines() == ["lot,part", "lot1,train", "lot2,removed", "lot3,train", "lot10,test"]
+    assert (tmp_path / "out/lots.csv").read_text().splitlines() == ["lot,part,authors_group", "lot1,train,Training", "lot2,removed,Training", "lot3,train,Training", "lot10,test,both"]

@@ -116,7 +116,13 @@ def describe(w: dict[str, np.ndarray]) -> dict:
         loss[name] = {
             "wafers_larger_than_the_image": round(float(large.sum() / max(1, mine.sum())), 4),
             "defective_dies_lost": round(float(w["lost"][mine].sum() / max(1, w["defective"][mine].sum())), 4),
+            "defective_dies_lost_by_larger_wafers": round(float(w["lost"][large].sum() / max(1, w["defective"][large].sum())), 4),
         }
+    failing = w["defective"] / np.maximum(w["dies"], 1)
+    typical = {name: round(float(np.median(failing[w["label"] == i])), 4) if (w["label"] == i).any() else None for i, name in enumerate(CLASSES)}
+    train, test = w["part"] == s.TRAIN, w["part"] == s.TEST
+    trained = set(zip(w["height"][train].tolist(), w["width"][train].tolist()))
+    known = [size in trained for size in zip(w["height"][test].tolist(), w["width"][test].tolist())]
     parts = {}
     for name, code in PARTS.items():
         mine = w["part"] == code
@@ -138,6 +144,7 @@ def describe(w: dict[str, np.ndarray]) -> dict:
         "map_sizes": {"different": len(sizes), "smallest_side": int(np.minimum(w["height"], w["width"]).min()), "largest_side": int(side.max()),
                       "most_common": [[f"{h}x{b}", n] for (h, b), n in sizes.most_common(5)],
                       "labeled_wafers_larger_than_the_image": int((side[labeled] > IMAGE_SIZE).sum())},
+        "test_wafers_with_a_map_size_from_training": round(float(np.mean(known)), 4) if known else None, "median_share_of_defective_dies": typical,
         "wafers_without_a_defective_die": {"all": int((w["defective"] == 0).sum()), "labeled": int((labeled & (w["defective"] == 0)).sum())},
         "repeated_maps": repeats, "identical_labeled_maps_with_different_labels": int((lowest != highest).sum()),
         "original_split": {name: _per_class(w["label"][w["original_part"] == name]) for name in ("Training", "Test")},
@@ -154,13 +161,16 @@ def publish(folder: Path, out: Path) -> None:
     side = {s.DUPLICATE: "removed", s.TRAIN: "train", s.TRAIN_UNUSED: "train", s.VALIDATION: "validation", s.TEST: "test"}
     with np.load(folder / "wafers.npz", allow_pickle=False) as f:
         labeled = f["part"] != s.UNUSED
-        lots, parts = f["lot"][labeled], f["part"][labeled]
+        lots, parts, original = f["lot"][labeled], f["part"][labeled], f["original_part"][labeled]
+    groups: dict[str, set] = {}
+    for lot, name in set(zip(lots.tolist(), original.tolist())):
+        groups.setdefault(lot, set()).add(name)
     order = np.argsort(parts != s.DUPLICATE, kind="stable")  # removed wafers first, so that a lot is only called removed if no wafer is left
     lots = {lot: side[part] for lot, part in zip(lots[order].tolist(), parts[order].tolist())}
     with (out / "lots.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, lineterminator="\n")
-        writer.writerow(["lot", "part"])
-        writer.writerows(sorted(lots.items(), key=lambda item: (len(item[0]), item[0])))
+        writer.writerow(["lot", "part", "authors_group"])  # the dataset's authors call their groups "Training" and "Test"
+        writer.writerows([lot, part, *(groups[lot] if len(groups[lot]) == 1 else ["both"])] for lot, part in sorted(lots.items(), key=lambda item: (len(item[0]), item[0])))
 
 
 def main() -> None:

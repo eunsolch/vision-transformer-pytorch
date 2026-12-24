@@ -72,6 +72,28 @@ def test_wafers_without_a_defective_die_are_counted(folder):
     assert prepare.describe(w)["wafers_without_a_defective_die"] == {"all": 2, "labeled": 1}
 
 
+def test_the_loss_of_large_wafers_has_its_own_number(folder):
+    """Three wafers of one class: two small ones lose nothing, and the large one loses 30 of its 60 defective dies."""
+    with np.load(folder / "wafers.npz") as f:
+        w = {k: f[k].copy() for k in f.files}
+    mine = np.flatnonzero(w["label"] == CLASSES.index("none"))
+    w["label"][mine[3:]], w["part"][mine[3:]] = UNLABELED, s.UNUSED
+    w["height"][mine[:3]], w["width"][mine[:3]], w["dies"][mine[:3]] = (30, 30, 70), (30, 30, 70), (100, 100, 100)
+    w["defective"][mine[:3]], w["lost"][mine[:3]] = (10, 30, 60), (0, 0, 30)
+    report = prepare.describe(w)
+    assert report["lost_by_resizing"]["none"] == {"wafers_larger_than_the_image": 0.3333, "defective_dies_lost": 0.3, "defective_dies_lost_by_larger_wafers": 0.5}
+    assert report["median_share_of_defective_dies"]["none"] == 0.3
+
+
+def test_new_map_sizes_in_the_test_part_are_counted(folder):
+    with np.load(folder / "wafers.npz") as f:
+        w = {k: f[k].copy() for k in f.files}
+    test = np.flatnonzero(w["part"] == s.TEST)
+    assert prepare.describe(w)["test_wafers_with_a_map_size_from_training"] == 1
+    w["height"][test[0]] = 77
+    assert prepare.describe(w)["test_wafers_with_a_map_size_from_training"] == round(1 - 1 / len(test), 4)
+
+
 def test_the_report_says_that_nothing_leaks(folder):
     leaks = json.loads((folder / "dataset.json").read_text())["shared_between_parts"]
     assert leaks == {pair: {"lots": 0, "identical_maps": 0} for pair in ("train and validation", "train and test", "validation and test")}

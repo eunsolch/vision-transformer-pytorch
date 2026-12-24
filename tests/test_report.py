@@ -11,7 +11,7 @@ pytest.importorskip("h5py", reason='needs the "data" extra')
 pytest.importorskip("matplotlib", reason='needs the "report" extra')
 
 from benchmarks import latency, report  # noqa: E402
-from wafer_vit import evaluate, models, near_copies, prepare, train  # noqa: E402
+from wafer_vit import evaluate, metrics, models, near_copies, prepare, train  # noqa: E402
 from wafer_vit.labels import CLASSES  # noqa: E402
 
 
@@ -50,7 +50,17 @@ def test_every_table_is_written_from_the_raw_results(results):
 def test_figures_belong_to_the_results_they_were_drawn_from(results):
     record = json.loads((results / "figures.json").read_text())
     assert record["drawn_from"] == report.source_hashes(results)
-    assert all((results / name).stat().st_size > 10_000 for name in [*record["figures"], "examples.png"])
+    assert record["figures"] == report.figure_hashes(results, record["figures"]) and "examples.png" in record["figures"]
+    assert all((results / name).stat().st_size > 10_000 for name in record["figures"])
+
+
+def test_the_two_groups_of_the_authors_are_counted_from_the_published_files(results):
+    data, text = report.load(results), report.TABLES["groups"](report.load(results))
+    group = {r["lot"]: r["authors_group"] for r in data["lots"]}
+    assert set(group.values()) == {"Training", "Test"}
+    mine = [r for r in data["answers"] if group[r["lot"]] == "Test"]
+    found = [metrics.evaluate(np.array([int(r["label"]) for r in mine]), np.array([int(r[f"cnn, seed {s}"]) for r in mine]))["macro_f1"] for s in train.SEEDS]
+    assert cells(text, "CNN")[1] == report.spread(found) and f'Group "Test", {len(mine):,} test wafers' in text
 
 
 def test_the_published_weights_are_chosen_by_validation(results):
@@ -95,5 +105,5 @@ def test_own_latency_results_need_nothing_else(results, tmp_path, monkeypatch):
         shutil.copyfile(results / name, tmp_path / name)
     report.main(["--results", str(tmp_path)])
     text = (tmp_path / "tables.md").read_text()
-    assert text.startswith("Not measured here, but taken from the published results: dataset.json, parity.json, test.json, runs.") and "## latency" in text
+    assert text.startswith("Not measured here, but taken from the published results: dataset.json, lots.csv, parity.json, test.json, test_predictions.csv, runs.") and "## latency" in text
     assert not (tmp_path / "figures.json").exists() and (tmp_path / "latency.csv").exists()

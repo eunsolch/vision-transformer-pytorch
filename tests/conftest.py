@@ -13,7 +13,7 @@ def project(tmp_path_factory):
     folder = tmp_path_factory.mktemp("project")
     maps, labels, lots = collection(lots=40, per_lot=8, seed=5)
     write_matlab_file(folder / wm811k.MATLAB_FILE, [
-        {"dieSize": 1.0, "failureType": CLASSES[n], "lotName": lot, "trainTestLabel": "Test", "waferIndex": 1.0, "waferMap": m} for m, n, lot in zip(maps, labels, lots)])
+        {"dieSize": 1.0, "failureType": CLASSES[n], "lotName": lot, "trainTestLabel": ("Training", "Test")[int(lot[3:]) % 3 == 0], "waferIndex": 1.0, "waferMap": m} for m, n, lot in zip(maps, labels, lots)])
     prepare.prepare(folder, workers=2, none_limit=100)
     parts = [prepare.load_part(folder, name) for name in ("train", "validation")]
 

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from wafer_vit import models
+from wafer_vit import metrics, models
 from wafer_vit.labels import CLASSES, DEFECTS, NONE
 from wafer_vit.train import LEARNING_RATES, SEEDS, Settings
 
@@ -38,7 +38,7 @@ INK, MUTED, GRID = "#191919", "#666666", "#e4e4e4"
 # --- Raw results ----------------------------------------------------------------------------
 
 
-FILES = {"dataset": "dataset.json", "parity": "parity.json", "test": "test.json", "runs": "runs", "latency": "latency.jsonl", "latency_environment": "latency_environment.json"}
+FILES = {"dataset": "dataset.json", "lots": "lots.csv", "parity": "parity.json", "test": "test.json", "answers": "test_predictions.csv", "runs": "runs", "latency": "latency.jsonl", "latency_environment": "latency_environment.json"}
 
 
 def load(results: Path = RESULTS) -> dict:
@@ -48,6 +48,9 @@ def load(results: Path = RESULTS) -> dict:
         path = (RESULTS if name in data["published"] else results) / name
         if key == "runs":
             data[key] = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(path.glob("*.json"))}
+        elif path.suffix == ".csv":
+            with path.open(encoding="utf-8", newline="") as f:
+                data[key] = list(csv.DictReader(f))
         else:
             text = path.read_text(encoding="utf-8")
             data[key] = [json.loads(line) for line in text.splitlines()] if path.suffix == ".jsonl" else json.loads(text)
@@ -115,7 +118,7 @@ def overview_table(data: dict) -> str:
         rows.append([label, f"{final_runs(data, name)[0]['parameters']:,}", f"{mean(x['accuracy'] for x in m):.1%}", f"**{mean(x['macro_f1'] for x in m):.3f}** ({low_high(m)})",
                      f"{mean(x['normal_or_defective']['missed_share'] for x in m):.1%}", f"{mean(x['normal_or_defective']['false_alarm_share'] for x in m):.1%}",
                      f"{cells[name, 1]['median_ms']:.1f} ms"])
-    return table(["Mean of three seeds", "Parameters", "Accuracy", "Macro F1 (lowest to highest seed)", "Missed defects", "False alarms", "One wafer on the CPU"], rows)
+    return table(["Mean of three seeds", "Parameters", "Accuracy", "Macro F1 (lowest to highest seed)", "Missed patterns", "False alarms", "One wafer on the CPU"], rows)
 
 
 def metrics_table(data: dict) -> str:
@@ -138,6 +141,20 @@ def near_copies_table(data: dict) -> str:
     return table(["Macro F1, mean of three seeds (lowest to highest)", f"All {t['wafers']:,} test wafers", f"Without the {t['near_copies']:,} near-copies"], rows)
 
 
+def groups_table(data: dict) -> str:
+    """Macro F1 in the two groups of lots that the dataset's authors labeled. Calculated after the test; the protocol did not plan it."""
+    group = {r["lot"]: r["authors_group"] for r in data["lots"]}
+    where, answers = np.array([group[r["lot"]] for r in data["answers"]]), {k: np.array([int(r[k]) for r in data["answers"]]) for k in data["answers"][0] if k != "lot"}
+    parts = {name: where == name for name in ("Training", "Test")}
+
+    def cell(name, mine):
+        return spread([metrics.evaluate(answers["label"][mine], answers[f"{name}, seed {seed}"][mine])["macro_f1"] for seed in SEEDS])
+
+    rows = [["Share of \"none\"", *(f"{(answers['label'][mine] == NONE).mean():.0%}" for mine in parts.values())]]
+    rows += [[label, *(cell(name, mine) for mine in parts.values())] for name, label in NAMES.items()]
+    return table(["Macro F1, mean of three seeds (lowest to highest)", *(f'Group "{name}", {mine.sum():,} test wafers' for name, mine in parts.items())], rows)
+
+
 def classes_table(data: dict) -> str:
     rows = [[c, f"{tested(data, 'cnn')[0]['per_class'][c]['wafers']:,}", *(f"{mean(m['per_class'][c]['f1'] for m in tested(data, n)):.3f}" for n in NAMES)] for c in CLASSES]
     return table(["F1, mean of three seeds", "Test wafers", *NAMES.values()], rows)
@@ -158,8 +175,8 @@ def dataset_table(data: dict) -> str:
 
 
 def resizing_table(data: dict) -> str:
-    return table(["Class", "Wafers larger than 64 dies on one side", "Defective dies lost by resizing"], [
-        [c, f"{v['wafers_larger_than_the_image']:.1%}", f"{v['defective_dies_lost']:.1%}"] for c, v in data["dataset"]["lost_by_resizing"].items()])
+    return table(["Class", "Wafers larger than 64 dies on one side", "Defective dies lost, all wafers", "Defective dies lost, only the larger wafers"], [
+        [c, f"{v['wafers_larger_than_the_image']:.1%}", f"{v['defective_dies_lost']:.1%}", f"{v['defective_dies_lost_by_larger_wafers']:.1%}"] for c, v in data["dataset"]["lost_by_resizing"].items()])
 
 
 def search_table(data: dict) -> str:
@@ -215,7 +232,7 @@ def missed_table(data: dict) -> str:
              f"({mean(m['normal_or_defective']['missed_by_class'][c] / m['per_class'][c]['wafers'] for m in tested(data, n)):.1%})" for n in NAMES)] for c in DEFECTS]
     total = [mean(m["normal_or_defective"]["missed"] for m in tested(data, n)) for n in NAMES]
     share = [mean(m["normal_or_defective"]["missed_share"] for m in tested(data, n)) for n in NAMES]
-    rows.append(["**All defects**", f"{tested(data, 'cnn')[0]['normal_or_defective']['defective']:,}", *(f"**{t:.0f} ({s:.1%})**" for t, s in zip(total, share))])
+    rows.append(["**All patterns**", f"{tested(data, 'cnn')[0]['normal_or_defective']['defective']:,}", *(f"**{t:.0f} ({s:.1%})**" for t, s in zip(total, share))])
     return table(["Classified as \"none\", mean of three seeds", "Test wafers", *NAMES.values()], rows)
 
 
@@ -275,7 +292,7 @@ def parity_table(data: dict) -> str:
 
 
 TABLES = {
-    "overview": overview_table, "metrics": metrics_table, "near_copies": near_copies_table, "local": local_table, "classes": classes_table, "precision_recall": precision_recall_table, "dataset": dataset_table,
+    "overview": overview_table, "metrics": metrics_table, "near_copies": near_copies_table, "groups": groups_table, "local": local_table, "classes": classes_table, "precision_recall": precision_recall_table, "dataset": dataset_table,
     "resizing": resizing_table, "search": search_table, "runs": runs_table, "comparisons": comparisons_table, "recall": recall_table, "missed": missed_table,
     "confusions": confusions_table, "patch": patch_table, "latency": latency_table, "ratios": ratios_table, "rejected": rejected_table, "parity": parity_table,
 }
@@ -400,6 +417,10 @@ def source_hashes(results: Path = RESULTS) -> dict[str, str]:
     return {f: hashlib.sha256((results / f).read_bytes()).hexdigest() for f in files}
 
 
+def figure_hashes(folder: Path, names) -> dict[str, str]:
+    return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in names}
+
+
 def write_latency_csv(data: dict, path: Path) -> None:
     with path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, lineterminator="\n")
@@ -437,7 +458,8 @@ def main(argv=None) -> None:
     if "latency.jsonl" not in data["published"]:
         write_latency_csv(data, args.results / "latency.csv")
     if not {"test.json", "runs"} & set(data["published"]):
-        record = {"figures": draw(data, args.results), "drawn_from": source_hashes(args.results)}
+        names = draw(data, args.results) + ["examples.png"] * (args.results / "examples.png").exists()
+        record = {"figures": figure_hashes(args.results, names), "drawn_from": source_hashes(args.results)}
         (args.results / "figures.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 
 
